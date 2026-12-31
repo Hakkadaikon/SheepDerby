@@ -44,7 +44,7 @@ switch ($Step) {
 }
 if ($Step -eq 'test' -and (Test-Path "$results\editmode.xml")) { Remove-Item "$results\editmode.xml" }
 $p = Start-Process $unity -PassThru -Wait -ArgumentList $a
-Get-Content $log -Encoding UTF8 | Where-Object { $_ -match 'error CS\d+|\[HCB\]|No valid Unity|Exception:' } | Select-Object -Unique
+Get-Content $log -Encoding UTF8 | Where-Object { $_ -match 'error CS\d+|\[SD\]|No valid Unity|Exception:' } | Select-Object -Unique
 if ($Step -eq 'test' -and (Test-Path "$results\editmode.xml")) {
   $r = ([xml](Get-Content "$results\editmode.xml" -Encoding UTF8)).'test-run'
   "total=$($r.total) passed=$($r.passed) failed=$($r.failed)"
