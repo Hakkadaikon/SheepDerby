@@ -57,6 +57,7 @@ public sealed class CourseBuilder
         Landmarks();
         Trees();
         Tufts();
+        Watchers(view);
         solid.ToObject("Solid", root, store.Save).isStatic = true;
         grass.ToObjects("Grass", root, m.Grass, store, false);
         leaves.ToObjects("Leaves", root, m.Leaves, store, true);
@@ -461,6 +462,23 @@ public sealed class CourseBuilder
             taken.Add((p, 3));
             made++;
         }
+    }
+
+    /// <summary>柵の外で草を食べながら見物する羊。</summary>
+    void Watchers(CourseView view)
+    {
+        if (course.Id is CourseId.GrainRoad) return; // 畑の中には入れない
+        List<Vector4> spots = [];
+        for (var i = 0; i < 10; i++)
+        {
+            var s = course.Repeat(i < 5 ? 8 + i * 6 : course.Length * (i - 4) / 6.5f + 9);
+            var side = i % 2 == 0 ? 1f : -1f;
+            var p = Along(s, side * (Fence(s) + 2.2f + i % 3 * 0.8f));
+            var (near, d) = land.Near(p);
+            if (Blocked(p, 1) || d < Fence(near) + 1.5f) continue;
+            spots.Add(new(p.x, land.Height(p.x, p.z), p.z, Yaw(s) - side * 90 + R(-35, 35)));
+        }
+        view.watchers = [.. spots];
     }
 
     void Tufts()
