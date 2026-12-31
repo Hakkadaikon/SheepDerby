@@ -1,4 +1,4 @@
-# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
+﻿# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
 #   powershell -ExecutionPolicy Bypass -File Tools\unity-ci.ps1 -Step test|scene|build|build-mono|check
 #   build: 配布版 (IL2CPP)。check: ビルドした exe を自動で操作し、画像と合否を TestResults\check に出す
 param([ValidateSet('test', 'scene', 'build', 'build-mono', 'check')][string]$Step = 'test', [string]$Exe)
