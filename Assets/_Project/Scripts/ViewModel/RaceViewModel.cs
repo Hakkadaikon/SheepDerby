@@ -24,6 +24,10 @@ public sealed class RaceViewModel : IDisposable
     public ReactiveProperty<int> Rank { get; } = new(1);
     public ReactiveProperty<int> Racers { get; } = new(1);
     public ReactiveProperty<string> Lap { get; } = new("");
+    /// <summary>今の周をどこまで走ったか。0〜1。</summary>
+    public ReactiveProperty<float> LapProgress { get; } = new();
+    /// <summary>すぐ前との距離 (m)。先頭なら後ろとの距離、1人なら 0。</summary>
+    public ReactiveProperty<float> Gap { get; } = new();
     /// <summary>合図からの時間（フレーム）。</summary>
     public ReactiveProperty<int> Time { get; } = new();
     public ReactiveProperty<int> Kmh { get; } = new();
@@ -68,6 +72,7 @@ public sealed class RaceViewModel : IDisposable
         var (state, rules) = (Session.State, Session.Simulation.Balance.Rules);
         Rank.Value = r.Rank;
         Lap.Value = $"{Math.Clamp(r.Lap, 1, Session.Config.Laps)}/{Session.Config.Laps}";
+        LapProgress.Value = r.Lap < 1 ? 0 : MathF.Round(r.S / Session.Simulation.Course.Length, 2);
         Time.Value = r.Finished ? r.FinishTick : state.RaceTick;
         Kmh.Value = (int)(MathF.Abs(r.Speed) * 3.6f);
         Stamina.Value = r.Stamina / rules.StaminaMax;
@@ -90,6 +95,8 @@ public sealed class RaceViewModel : IDisposable
             var row = new Standing(i, x.Rider, i == Session.LocalPlayer, x.Finished);
             if (Standings[x.Rank - 1] != row) Standings[x.Rank - 1] = row; // 変わった行だけを描き直す
         }
+        Gap.Value = Standings.Count < 2 ? 0 : MathF.Round(MathF.Abs(
+            Session.Simulation.Progress(state.Racers[Standings[r.Rank == 1 ? 1 : r.Rank - 2].Racer]) - Session.Simulation.Progress(r)), 1);
         foreach (var e in Session.Events) On(e);
     }
 

@@ -59,6 +59,12 @@ public sealed class SettingsGenerator : IIncrementalGenerator
             {{Lines(items, static x => $"        {x.Name} = new(source.{x.Name}, {x.Min}, {x.Max});")}}
                 }
 
+                /// <summary>変更を知らせながら、すべての項目を source に合わせる。</summary>
+                void Assign({{type}} source)
+                {
+            {{Lines(items, static x => $"        {x.Name}.Set(source.{x.Name});")}}
+                }
+
                 {{type}} Snapshot() => new()
                 {
             {{Lines(items, static x => $"        {x.Name} = {x.Name}.Value,")}}

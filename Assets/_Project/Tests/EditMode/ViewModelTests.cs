@@ -163,6 +163,48 @@ public sealed class ViewModelTests
         Assert.That(app.Race.Standings[app.Race.Rank.Value - 1].Local, Is.True);
     }
 
+    [Test]
+    public void 周の進みと前との差は_走った距離から出す()
+    {
+        var app = new App();
+        app.Flow.PlayCommand.Execute(GameMode.Single);
+        app.Flow.PickRiderCommand.Execute(0);
+        app.Flow.PickCourseCommand.Execute(0);
+        var session = app.Flow.Session.Value;
+        for (var t = 0; t < 1200; t++) { session.TryStep(); app.Flow.AfterTick(); }
+        var (sim, racers) = (session.Simulation, session.State.Racers);
+        ref var me = ref racers[session.LocalPlayer];
+        Assert.That(app.Race.LapProgress.Value, Is.EqualTo(me.S / sim.Course.Length).Within(0.011f));
+        // 先頭なら後ろとの差、それ以外はすぐ前との差
+        var other = racers[app.Race.Standings[me.Rank == 1 ? 1 : me.Rank - 2].Racer];
+        Assert.That(app.Race.Gap.Value, Is.EqualTo(System.Math.Abs(sim.Progress(other) - sim.Progress(me))).Within(0.11f));
+    }
+
+    [Test]
+    public void 一人で走るときは_差が無い()
+    {
+        var app = new App();
+        app.Flow.PlayCommand.Execute(GameMode.TimeAttack);
+        app.Flow.PickRiderCommand.Execute(0);
+        app.Flow.PickCourseCommand.Execute(0);
+        for (var t = 0; t < 600; t++) { app.Flow.Session.Value.TryStep(); app.Flow.AfterTick(); }
+        Assert.That(app.Race.Gap.Value, Is.Zero);
+    }
+
+    [Test]
+    public void 設定を初期に戻しても_選んだ乗り手とコースは残る()
+    {
+        var app = new App();
+        app.Settings.CpuLevel.Set(5);
+        app.Settings.SfxVolume.Set(0.1f);
+        app.Settings.Rider.Set(4);
+        app.Settings.Course.Set(2);
+        app.Settings.Reset();
+        var fresh = new AppSettings();
+        Assert.That((app.Settings.CpuLevel.Value, app.Settings.Laps.Value, app.Settings.SfxVolume.Value), Is.EqualTo((fresh.CpuLevel, fresh.Laps, fresh.SfxVolume)));
+        Assert.That((app.Settings.Rider.Value, app.Settings.Course.Value), Is.EqualTo((4, 2)));
+    }
+
     [TestCase(0, "-:--.--"), TestCase(60, "0:01.00"), TestCase(5430, "1:30.50")]
     public void 時間の書き方(int ticks, string text) => Assert.That(Format.Time(ticks), Is.EqualTo(text));
 

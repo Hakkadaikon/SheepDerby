@@ -32,6 +32,8 @@ public sealed partial class SettingsViewModel : IDisposable
 
     public AppSettings Current => Snapshot();
     public void Save() => store.Save(Snapshot());
+    /// <summary>初期値に戻す。選んだ乗り手とコースは設定ではないので残す。</summary>
+    public void Reset() => Assign(new() { Rider = Rider.Value, Course = Course.Value });
 
     public void Dispose()
     {
