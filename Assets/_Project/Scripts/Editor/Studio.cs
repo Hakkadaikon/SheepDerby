@@ -81,7 +81,7 @@ public static class Studio
             if (x.Who != 0) rider.SetMouth(0.8f, 1);
             if (x.Who == 1) beast.Apply(x.Sheep with { Bleat = 1 }, 0.02f);
         }
-        Shot("Hero", new(-0.3f, 0.85f, -5.6f), new(0.02f, 1.06f, 0.6f), 27, 1500, 1080);
+        Shot("Hero", new(-0.3f, 0.85f, -5.6f), new(-0.09f, 1.06f, 0.6f), 29, 1500, 1080);
         AssetDatabase.SaveAssets();
     }
 
