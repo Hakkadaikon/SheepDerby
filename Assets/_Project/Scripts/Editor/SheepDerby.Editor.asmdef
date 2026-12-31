@@ -1,0 +1,1 @@
+{ "name": "SheepDerby.Editor", "rootNamespace": "SheepDerby.Editor", "references": ["SheepDerby.Model", "SheepDerby.ViewModel", "SheepDerby.View", "VContainer", "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "includePlatforms": ["Editor"], "autoReferenced": true }

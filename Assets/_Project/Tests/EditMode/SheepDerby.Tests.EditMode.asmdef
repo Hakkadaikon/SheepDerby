@@ -1,0 +1,1 @@
+{ "name": "SheepDerby.Tests.EditMode", "rootNamespace": "SheepDerby.Tests", "references": ["SheepDerby.Model", "SheepDerby.ViewModel", "UnityEngine.TestRunner", "UnityEditor.TestRunner"], "includePlatforms": ["Editor"], "overrideReferences": false, "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }
