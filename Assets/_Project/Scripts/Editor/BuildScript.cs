@@ -28,6 +28,8 @@ public static class BuildScript
 
     static void Build(ScriptingImplementation backend, string folder)
     {
+        // 前の版を開いたままだと上書きできないので、出力先のフォルダ名を環境変数で変えられるようにする
+        if (Environment.GetEnvironmentVariable("SHEEPDERBY_BUILD") is { Length: > 0 } other) folder = other;
         var output = Path.GetFullPath($"Build/{folder}");
         if (!SceneBuilder.IsBuilt) SceneBuilder.Build();
         ProjectSetup.Apply(backend); // シーンの生成は設定を配布版に戻すので、そのあとで選ぶ
