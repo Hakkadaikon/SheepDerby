@@ -9,7 +9,7 @@ namespace SheepDerby.View;
 
 /// <summary>
 /// 画面の文字に使うフォント。同梱した OFL のフォントから TMP のフォントを実行時に作り、漢字も必要な分だけ描く。
-/// 同梱フォントに無い字と、店内の看板には Windows のフォントを使う。
+/// 同梱フォントに無い字と、看板には Windows のフォントを使う。
 /// </summary>
 [DefaultExecutionOrder(-1000)]
 public sealed class Fonts : MonoBehaviour
@@ -23,13 +23,13 @@ public sealed class Fonts : MonoBehaviour
     public static TMP_FontAsset Heading => field != null ? field : field = Bundled("DelaGothicOne-Regular.ttf", 96, 12, Main);
     /// <summary>英字と数字。Bebas Neue</summary>
     public static TMP_FontAsset Latin => field != null ? field : field = Bundled("BebasNeue-Regular.ttf", 110, 14, Heading);
-    /// <summary>店内の看板と、上の3つに無い字。</summary>
+    /// <summary>看板と、上の3つに無い字。</summary>
     public static TMP_FontAsset Sign => field != null ? field : field = Installed();
 
     void Awake()
     {
-        // 店内の看板だけ。画面の文字（TextMeshProUGUI）はこれより先に作られ、もう自分のフォントを持っている
-        foreach (var text in FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include)) text.font = Sign;
+        // 牧場の看板。画面の文字（TextMeshProUGUI）はこれより先に作られ、もう自分のフォントを持っている
+        foreach (var text in FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include)) text.font = Heading;
     }
 
     static TMP_FontAsset Bundled(string file, int size, int padding, TMP_FontAsset fallback)
