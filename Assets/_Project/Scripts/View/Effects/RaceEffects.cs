@@ -201,7 +201,7 @@ public sealed class RaceEffects : MonoBehaviour
         Flash(at, Mathf.Lerp(2, 7, k));
         Sprite(Cell.Rays, at, default, Mathf.Lerp(0.7f, 1.6f, k), 0.5f, 0.14f, Rayed, Fade(Rayed), heat: -0.8f);
         Star(at, Mathf.Lerp(0.5f, 1.1f, k), 0.18f, color, Fade(color), Random.value * 360);
-        Ring(at, Mathf.Lerp(0.2f, 0.4f, k), 2.2f, 0.26f, White);
+        if (k > 0.3f) Ring(at, Mathf.Lerp(0.2f, 0.4f, k), 2.2f, 0.26f, White);
         Streaks(at, Vector3.up * 0.5f, (int)Mathf.Lerp(4, 16, k), Mathf.Lerp(5, 10, k), 0.035f, 0.35f, color);
     }
 
@@ -211,7 +211,7 @@ public sealed class RaceEffects : MonoBehaviour
         for (var i = 0; i < n; i++)
         {
             var c = Hex(i % 3 == 0 ? 0xE4DCC8 : 0xFBF7EC, 235);
-            Sprite(AnyDust, at + Random.insideUnitSphere * 0.4f, Random.insideUnitSphere * 3.2f + Vector3.up * Random.Range(1, 3.6f), Random.Range(0.12f, 0.26f), 0.4f, Random.Range(0.8f, 1.7f), c, Fade(c), gone: 0.35f, drag: 2.2f, gravity: 1.2f);
+            Sprite(AnyDust, at + Random.insideUnitSphere * 0.4f, Random.insideUnitSphere * 3.2f + Vector3.up * Random.Range(1, 3.6f), Random.Range(0.07f, 0.17f), 0.4f, Random.Range(0.8f, 1.7f), c, Fade(c), gone: 0.35f, drag: 2.2f, gravity: 1.2f);
         }
     }
 
