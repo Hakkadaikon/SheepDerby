@@ -1,0 +1,11 @@
+役,名前,声,地声,話し方,低さ,見本
+c0,部長,50代前半の男性の声。中くらいの音域で、鼻にかかった、くたびれたサラリーマンの響き。必死になると裏返る。,"middle-aged, earnest",接待で鍛えた愛想と、追い詰められた必死さがにじむ。,0.94,"[polite, businesslike]お世話になっております。本日は、羊で参りました。[desperate, straining shout]<forceful>ここで負けたら、会社に戻れんのだ！いけえ、ウール係長！</forceful>"
+c1,牧場主,60代の男性の声。低い音域で、のんびりとした、太くあたたかいしゃがれ声。土の匂いのする素朴な響き。,"gruff, warm",どっしりと、羊に話しかけるように。,0.88,"[gruff, warm chuckle]ほっほっ。羊のことなら、わしに任せておけ。[hearty shouting]<forceful>それ走れ、メリーさん！今夜は、うまい草が待っとるぞお！</forceful>"
+c2,元ヤン,40代後半の男性の声。低めの音域で、ドスのきいた巻き舌の響き。喉でうなる、ざらついたしゃがれ声。,menacing growl,喉をがならせ、昔のくせで相手を脅しつける。,0.9,[menacing growl]おう、どこ見て走ってんだ、コラァ。[aggressive shouting]<forceful>昔は峠で、いまは牧場よ！ゴロー、ぶっちぎるぞお！夜露死苦！</forceful>
+c3,体育教師,50代の男性の声。中くらいより低い音域で、校庭の端まで届く、よく通る張りのある大声。すこし枯れている。,"booming, strict",竹刀を持って生徒を叱り飛ばすように、腹から声を出す。,0.9,"[booming, strict shouting]<forceful>声が小さあい！もう一周！</forceful>[commanding]腕を振れ、もも上げろ。<forceful>気合いだ、気合いだ、気合いだあ！</forceful>"
+c4,ラーメン屋,50代の大柄な男性の声。低い音域で、威勢のいい職人の太いだみ声。湯気の中で鍛えた、つぶれた響き。,"gruff, energetic",威勢よく、注文をさばくように言い切る。,0.87,"[gruff, energetic shouting]<forceful>へい、らっしゃい！</forceful>[gruff, proud]うちの羊はな、スープより熱いぞ。<forceful>湯切り一発、替え玉一丁！どけどけえ！</forceful>"
+c5,ロックおじさん,50代の男性の声。中くらいの音域で、酒と煙草でかすれきったハスキーな響き。芝居がかった、甘く荒いロック歌手の声。,"raspy, theatrical",ステージの上で客をあおるように、かすれ声で叫ぶ。,0.92,"[raspy, theatrical]待たせたな、ベイビー。ファンは、三人いるぜ。[raspy rock screaming]<forceful>聴いてくれ、羊のブルース！ウールは、とまらねえぜ、イエーッ！</forceful>"
+c6,八百屋,50代後半の男性の声。高めの音域で、下町の市場で呼び込みをする、早口で明るいしゃがれ声。,"cheerful, brisk",店先で客を呼び込むように、軽快に。,0.94,"[cheerful, brisk market shouting]<forceful>さあさあ、安いよ安いよ！キャベツが一玉、百円だよ！</forceful>[brisk, playful]奥さん、羊もどうだい。<forceful>新鮮なうちに、突っ走るよお！</forceful>"
+c7,トラック野郎,50代の大柄な男性の声。とても低い音域で、腹の底から響く豪快な声。演歌のこぶしのきいた、男くさいしゃがれ声。,"hearty, booming",夜の国道を飛ばす男の、豪快で人情味のある声。,0.85,"[hearty, booming]積み荷は、男のロマンよ。[booming, hearty shouting]<forceful>ガハハハ！追い越し車線は、いただくぜえ！走れ、デコトラ丸！</forceful>"
+an,実況,40代の男性の声。中くらいの音域で、競馬中継のように滑舌がよく、張りのある明るい実況アナウンサーの声。,excited sports commentator,,1,"[excited sports commentator]さあ、全国の羊ファンの皆さま、お待たせいたしました。おっさん羊ダービー、いよいよ発走です！[shouting, excited]各羊、いっせいにスタート！先頭は、黒羊のゴロー！"
+sh,羊,野太い中年男性が、羊の鳴きまねをしている声。鼻にかかって、こまかく震える、とぼけた響き。,"bleating like a sheep",鼻にかけて、声をこまかく震わせながら、羊になりきって鳴く。,1,"[bleating like a sheep, nasal, trembling]めえええええ。めええええ。んめえええええええ。"
