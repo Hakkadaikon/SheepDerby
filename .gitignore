@@ -1,0 +1,37 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/TestResults/
+/Tools/NuGet/out/
+/Tools/NuGet/obj/
+/Tools/NuGet/bin/
+/Tools/Generators/obj/
+/Tools/Generators/bin/
+/Tools/CoreTests/**/obj/
+/Tools/CoreTests/**/bin/
+.vs/
+.idea/
+*.csproj
+!/Tools/NuGet/NuGetDeps.csproj
+!/Tools/Generators/SheepDerby.Generators.csproj
+
+!/Tools/CoreTests/**/*.csproj
+*.sln
+*.slnx
+*.user
+
+# 効果音ラボの素材（再配布できない）と、作り直せる声。用意のしかたは README の「効果音」「ボイス」
+/Assets/_Project/Resources/
+/Assets/_Project/Resources.meta
+
+# プログラムから作り直せる物。作り方は README の「開き方」
+/Assets/_Project/Generated/
+/Assets/_Project/Generated.meta
+/Assets/_Project/Scenes/
+/Assets/_Project/Scenes.meta
+/Assets/_Project/Textures/*.jpg
+/Assets/Plugins/Generators/*.dll
