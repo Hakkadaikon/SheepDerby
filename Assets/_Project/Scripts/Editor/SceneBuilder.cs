@@ -108,6 +108,7 @@ public static class SceneBuilder
         camera.allowHDR = true;
         var data = camera.GetUniversalAdditionalCameraData();
         data.renderPostProcessing = true;
+        data.stopNaN = true; // 遠くの細い形で計算が壊れた画素が、にじみで白く広がるのを防ぐ
         (data.antialiasing, data.antialiasingQuality) = (AntialiasingMode.SubpixelMorphologicalAntiAliasing, AntialiasingQuality.High);
     }
 
