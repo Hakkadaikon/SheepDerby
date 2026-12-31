@@ -26,6 +26,11 @@
   全文は Licenses/MPFB2-CC0.md
   https://github.com/makehumancommunity/mpfb2
 
+■ MakeHuman の肌・髪・服・靴・帽子などの素材 (CC0 1.0 Universal)
+  MakeHuman system assets / skins02 / bodyparts05 / hats01 / shirts01 / pants01 から選び、色や絵を加工して使用
+  全文は Licenses/MPFB2-CC0.md（同じ CC0 1.0）
+  https://static.makehumancommunity.org/assets/assetpacks.html
+
 ■ 牧場の写真（ModelSource/Photos と、そこから作った空・土・草の絵）
   このゲームの依頼者が提供したもの。上記の OSS ライセンスの対象ではない
 
