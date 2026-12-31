@@ -20,6 +20,7 @@ public sealed class FarmMaterials
     {
         Directory.CreateDirectory($"{AssetUtil.Root}/{FarmTextures.Folder}");
         AssetDatabase.Refresh();
+        palette.hideFlags = HideFlags.HideAndDontSave; // シーンを新しくしても片付けられないようにする
         var saved = SavePalette();
         matte = AssetUtil.Lit("Farm/Matte", Color.white, 0.12f, map: saved);
         gloss = AssetUtil.Lit("Farm/Gloss", Color.white, 0.66f, map: saved);
