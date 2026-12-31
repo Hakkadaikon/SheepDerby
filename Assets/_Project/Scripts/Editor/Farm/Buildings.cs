@@ -176,7 +176,7 @@ public static class Buildings
     public static void Bale(MeshBatch b, FarmMaterials m, Vector3 center, Vector3 size, int seed)
     {
         b.Bag(m.Hay(), center, size * 1.06f, 0.10f, seed);
-        foreach (var x in (ReadOnlySpan<float>)[-0.24f, 0.24f]) b.Box(m.Matte(0xC9402E), center + new Vector3(x * size.x, 0, 0), new(0.025f, size.y * 1.03f, size.z * 1.03f));
+        foreach (var x in (ReadOnlySpan<float>)[-0.24f, 0.24f]) b.Box(m.Matte(0xC9402E), center + new Vector3(x * size.x, 0, 0), new(0.03f, size.y * 0.985f, size.z * 0.985f));
     }
 
     /// <summary>転がして運ぶ、丸い干し草。軸は X。</summary>
