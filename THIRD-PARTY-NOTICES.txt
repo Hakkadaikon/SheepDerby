@@ -18,11 +18,8 @@
   TextMesh Pro 付属の既定フォント。全文は Licenses/LiberationSans-OFL.txt
   https://github.com/liberationfonts/liberation-fonts
 
-■ 画面のフォント (SIL Open Font License 1.1)
-  RocknRoll One  Copyright 2020 The RocknRoll Project Authors   全文は Licenses/RocknRollOne-OFL.txt
-  Dela Gothic One  Copyright 2020 The Dela Gothic Project Authors   全文は Licenses/DelaGothicOne-OFL.txt
-  Bebas Neue  Copyright © 2010 by Dharma Type   全文は Licenses/BebasNeue-OFL.txt
-  https://github.com/fontworks-fonts/RocknRoll  https://github.com/syakuzen/DelaGothic  https://github.com/dharmatype/Bebas-Neue
+■ 画面のフォント
+  Windows に入っているもの（游ゴシック、Bahnschrift など）を実行時に読む。フォントは同梱していない
 
 ■ MakeHuman / MPFB2 の人体メッシュ・骨格・体型データ (CC0 1.0 Universal)
   登場人物の素体として加工して使用。取得元コミット 30c159e4632ce72a6c0c6ec9650987cf432608cc

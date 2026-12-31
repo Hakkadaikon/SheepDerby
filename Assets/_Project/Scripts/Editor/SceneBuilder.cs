@@ -51,7 +51,7 @@ public static class SceneBuilder
         for (var i = 0; i < courses.Length; i++)
         {
             courses[i].Show(true);
-            foreach (var t in courses[i].GetComponentsInChildren<TMPro.TextMeshPro>()) { t.font = Fonts.Heading; t.ForceMeshUpdate(); }
+            foreach (var t in courses[i].GetComponentsInChildren<TMPro.TextMeshPro>()) { t.font = Fonts.Main; t.ForceMeshUpdate(); }
             Studio.ShootCourse(CourseCatalog.All[i]);
             // 実行時に作るフォントは保存できないので、参照を残さない
             foreach (var t in courses[i].GetComponentsInChildren<TMPro.TextMeshPro>()) t.font = TMPro.TMP_Settings.defaultFontAsset;

@@ -38,13 +38,13 @@ public sealed class CourseMap : MaskableGraphic
     {
         vh.Clear();
         if (Course is null) return;
-        Band(vh, 9, new Color32(12, 24, 18, 220));
-        Band(vh, 5.4f, Color.white);
+        Band(vh, 7, UiKit.Cyan.Alpha(0.28f));
+        Band(vh, 3.2f, UiKit.Paper);
         // スタートの線
         var (at, right) = (Flat(0), Course.Right(0));
-        var side = new Vector2(right.X, right.Z) * 12;
-        var ahead = new Vector2(-right.Z, right.X) * 3;
-        Quad(vh, At(at) - side - ahead, At(at) - side + ahead, At(at) + side + ahead, At(at) + side - ahead, UiKit.Red);
+        var side = new Vector2(right.X, right.Z) * 9;
+        var ahead = new Vector2(-right.Z, right.X) * 2;
+        Quad(vh, At(at) - side - ahead, At(at) - side + ahead, At(at) + side + ahead, At(at) + side - ahead, UiKit.Cyan);
     }
 
     Vector2 At(Vector2 p) => (p - center) * scale + rectTransform.rect.center;

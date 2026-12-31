@@ -1,44 +1,33 @@
 using System;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SheepDerby.View;
 
-/// <summary>中央に開く面。画面の上下を貫く深緑の斜めの面に、大きな英字の題と説明欄を持つ。</summary>
+/// <summary>中央に開くガラス板。上に絵記号と題、右上に閉じるボタンの絵、下に説明欄を持つ。</summary>
 public abstract class BoardPanel : MenuScreen
 {
+    protected const float HeadHeight = 104, Margin = 40;
+
     protected readonly RectTransform Board;
-    readonly Vector2 size;
-    readonly RectTransform tag;
-    readonly TextMeshProUGUI name, label;
 
-    protected BoardPanel(Transform parent, string title, string english, Vector2 size, Color accent, Action<UiSound> sound) : base(parent, title, sound)
+    protected BoardPanel(Transform parent, string title, string english, Icon icon, Vector2 size, Action<UiSound> sound) : base(parent, title, sound)
     {
-        this.size = size;
-        UiKit.Fill(Root, "Dim").Paint(new(0, 0, 0, 0.5f), raycast: true);
-        const float tall = 1500;
-        Enter(UiKit.Slab(Root, "Accent", new(0.5f, 0.5f), new(-34, 0), new(size.x + 170, tall), accent), new(-900, 0));
-        var side = Enter(UiKit.Slab(Root, "Side", new(0.5f, 0.5f), default, new(size.x + 80, tall), UiKit.Ink), new(900, 0));
-        side.gameObject.AddComponent<Mask>(); // 歯車を深緑の面の中だけに見せる
-        Enter(UiKit.Slab(Root, "Line", new(0.5f, 0.5f), new(size.x * 0.5f + 64, 0), new(7, tall), Color.white), new(500, 0));
-        Emblem(side, new(0.5f, 0.5f), new(size.x * -0.5f + 130, -330), 640, UiKit.Hex(0x1A2E26));
-
-        Board = UiKit.Rect(Root, "Board", new(0.5f, 0.5f), default, size);
-        var head = Enter(UiKit.Rect(Board, "Head", new(0, 1), At(0, 34), new(900, 150)).Tilt(3), new(-300, 0));
-        name = UiKit.Text(head, UiKit.Caps(english), new(0, 1), default, new(900, 140), 150, Color.white).With(Fonts.Latin);
-        tag = UiKit.Slab(head, "Tag", new(0, 1), new(0, -76), new(100, 42), accent);
-        label = UiKit.Text(tag, title, new(0.5f, 0.5f), default, new(400, 42), 27, accent == UiKit.Yellow ? UiKit.Ink : Color.white, TextAlignmentOptions.Center);
-        Help = UiKit.Text(Board, "", new(0, 0), new(48 + UiKit.Along(46 - size.y, size.y), 26), new(size.x - 96, 40), 25, UiKit.Yellow);
+        UiKit.Fill(Root, "Dim").Paint(new(0, 0.03f, 0.05f, 0.45f), raycast: true);
+        Board = Enter(UiKit.Panel(Root, "Board", new(0.5f, 0.5f), default, size, raycast: true), new(0, -60));
+        var badge = UiKit.Rect(Board, "Badge", new(0, 1), new(Margin, -20), new(66, 66));
+        badge.Paint(UiKit.Cyan.Alpha(0.12f), Icons.Disc);
+        UiKit.Fill(badge, "Ring").Paint(UiKit.Cyan, Icons.Ring);
+        UiKit.Symbol(badge, icon, new(0.5f, 0.5f), default, 40, UiKit.Pale);
+        UiKit.Text(Board, title, new(0, 1), new(Margin + 88, -18), new(600, 70), 42, UiKit.Paper);
+        UiKit.Text(Board, english, new(1, 1), new(-Margin, -20), new(500, 66), 30, UiKit.Cyan.Alpha(0.75f), TMPro.TextAlignmentOptions.Right).With(Fonts.Latin).characterSpacing = 6;
+        UiKit.Rule(Board, new(0.5f, 1), new(0, -HeadHeight), size.x - 48);
+        Help = UiKit.Text(Board, "", new(0, 0), new(Margin, 18), new(size.x - Margin * 2, 34), 22, UiKit.Dim);
     }
 
-    protected override void Arrange()
+    /// <summary>板の中の見出し。</summary>
+    protected static void Section(Transform parent, string text, Vector2 at, float width)
     {
-        tag.anchoredPosition = new(name.preferredWidth + 34, -76);
-        tag.sizeDelta = new(label.preferredWidth + 44, 42);
+        UiKit.Text(parent, text, new(0, 1), at, new(width, 34), 25, UiKit.Cyan);
+        UiKit.Rule(parent, new(0, 1), new(at.x, at.y - 38), width);
     }
-
-    /// <summary>板の左上から測った位置を、斜めの線に沿わせる。</summary>
-    protected Vector2 At(float x, float y) => new(x + UiKit.Along(y, size.y), y);
-    protected override Vector2 Place(Vector2 at, Vector2 size) => at + new Vector2(UiKit.Along(at.y - size.y * 0.5f, this.size.y), 0);
 }

@@ -8,39 +8,30 @@ using UnityEngine.TextCore.LowLevel;
 namespace SheepDerby.View;
 
 /// <summary>
-/// 画面の文字に使うフォント。同梱した OFL のフォントから TMP のフォントを実行時に作り、漢字も必要な分だけ描く。
-/// 同梱フォントに無い字と、看板には Windows のフォントを使う。
+/// 画面と看板の文字に使うフォント。Windows に入っているフォントから TMP のフォントを実行時に作り、漢字も必要な分だけ描く。
 /// </summary>
 [DefaultExecutionOrder(-1000)]
 public sealed class Fonts : MonoBehaviour
 {
-    /// <summary>斜体の傾き。UiKit.Lean と同じ比率にして、文字と板の角度を揃える。</summary>
-    const byte Italic = 20;
+    /// <summary>1つのファイルに幅と太さの違う字が入っている。番号の上16桁で、幅の狭い SemiBold を選ぶ。</summary>
+    const int NarrowFace = 14 << 16;
 
-    /// <summary>本文。ロックンロール One</summary>
-    public static TMP_FontAsset Main => field != null ? field : field = Bundled("RocknRollOne-Regular.ttf", 60, 8, Sign);
-    /// <summary>大きな見出し。デラゴシック One</summary>
-    public static TMP_FontAsset Heading => field != null ? field : field = Bundled("DelaGothicOne-Regular.ttf", 96, 12, Main);
-    /// <summary>英字と数字。Bebas Neue</summary>
-    public static TMP_FontAsset Latin => field != null ? field : field = Bundled("BebasNeue-Regular.ttf", 110, 14, Heading);
-    /// <summary>看板と、上の3つに無い字。</summary>
-    public static TMP_FontAsset Sign => field != null ? field : field = Installed();
+    /// <summary>日本語。ゴシック体の太字</summary>
+    public static TMP_FontAsset Main => field != null ? field : field = Installed();
+    /// <summary>英字と数字。計器のような細身の Bahnschrift。無ければ日本語と同じ</summary>
+    public static TMP_FontAsset Latin => field != null ? field : field = Narrow();
 
     void Awake()
     {
         // 牧場の看板。画面の文字（TextMeshProUGUI）はこれより先に作られ、もう自分のフォントを持っている
-        foreach (var text in FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include)) text.font = Heading;
+        foreach (var text in FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include)) text.font = Main;
     }
 
-    static TMP_FontAsset Bundled(string file, int size, int padding, TMP_FontAsset fallback)
+    static TMP_FontAsset Narrow()
     {
-        var asset = Load(Path.Combine(Application.streamingAssetsPath, "Fonts", file), 0, size, padding, GlyphRenderMode.SDFAA);
-        if (asset == null)
-        {
-            Debug.LogWarning($"フォント {file} がありません。別のフォントを使います。");
-            return fallback;
-        }
-        asset.fallbackFontAssetTable = [fallback];
+        var asset = Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "bahnschrift.ttf"), NarrowFace, 90, 9, GlyphRenderMode.SDFAA);
+        if (asset == null) return Main;
+        asset.fallbackFontAssetTable = [Main];
         return asset;
     }
 
@@ -69,7 +60,7 @@ public sealed class Fonts : MonoBehaviour
         {
             var asset = TMP_FontAsset.CreateFontAsset(path, face, size, padding, mode, 2048, 2048);
             if (asset == null) return null;
-            (asset.name, asset.italicStyle) = (Path.GetFileName(path), Italic);
+            asset.name = Path.GetFileName(path);
             return asset;
         }
         catch (Exception e)

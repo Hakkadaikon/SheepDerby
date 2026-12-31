@@ -29,7 +29,7 @@ public static class UiAssets
         for (var i = 0; i < Roster.All.Length; i++) (art.riders[i], art.faces[i]) = (Studio.Rider(i), Studio.Face(i));
         art.courses = new Texture2D[CourseCatalog.All.Length];
         for (var i = 0; i < art.courses.Length; i++) art.courses[i] = Studio.Course(i);
-        (art.hero, art.title, art.menu) = (Studio.Hero, Photo("IMG_5250", new(0, 0.10f, 0.86f, 0.90f)), Photo("IMG_5247", new(0, 0.36f, 1, 0.64f)));
+        (art.hero, art.title, art.menu) = (Studio.Hero, Photo("IMG_5250", new(0, 0.10f, 0.86f, 0.90f)), Photo("IMG_5247", new(0, 0.42f, 1, 0.58f), blur: true));
         ui.art = AssetUtil.Save(art, "UiArt.asset");
         var outlined = new Material(Shader.Find("TextMeshPro/Mobile/Distance Field"));
         outlined.EnableKeyword("OUTLINE_ON");
@@ -38,19 +38,53 @@ public static class UiAssets
     }
 
     /// <summary>牧場の写真の、使う範囲だけを切り出す。</summary>
-    static Texture2D Photo(string name, Rect part)
+    /// <param name="blur">ガラスの奥の景色として、ぼかす</param>
+    static Texture2D Photo(string name, Rect part, bool blur = false)
     {
         var source = new Texture2D(2, 2);
         source.LoadImage(System.IO.File.ReadAllBytes($"ModelSource/Photos/{name}.jpg"));
         int w = (int)(source.width * part.width), h = (int)(source.height * part.height);
         var cut = new Texture2D(w, h, TextureFormat.RGB24, false);
         cut.SetPixels(source.GetPixels((int)(source.width * part.x), (int)(source.height * part.y), w, h));
+        if (blur) cut = Blur(cut);
         AssetUtil.SaveTexture(name + ".png", cut, clamp: true);
         var path = $"{AssetUtil.Root}/{name}.png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         (importer.npotScale, importer.mipmapEnabled, importer.maxTextureSize, importer.textureCompression) = (TextureImporterNPOTScale.None, false, 2048, TextureImporterCompression.CompressedHQ);
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    /// <summary>小さく縮めてからならす。画面いっぱいに引き伸ばすと、なめらかなぼけになる。</summary>
+    static Texture2D Blur(Texture2D source)
+    {
+        const int w = 384, reach = 5;
+        var h = w * source.height / source.width;
+        var from = new Color[w * h];
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) from[y * w + x] = Average(x, y);
+        for (var pass = 0; pass < 4; pass++)
+        {
+            var (dx, dy) = pass % 2 == 0 ? (1, 0) : (0, 1);
+            var to = new Color[from.Length];
+            for (var y = 0; y < h; y++)
+                for (var x = 0; x < w; x++)
+                {
+                    var sum = Color.clear;
+                    for (var k = -reach; k <= reach; k++) sum += from[Mathf.Clamp(y + dy * k, 0, h - 1) * w + Mathf.Clamp(x + dx * k, 0, w - 1)];
+                    to[y * w + x] = sum / (reach * 2 + 1);
+                }
+            from = to;
+        }
+        var result = new Texture2D(w, h, TextureFormat.RGB24, false);
+        result.SetPixels(from);
+        return result;
+
+        Color Average(int x, int y)
+        {
+            var sum = Color.clear;
+            for (var k = 0; k < 16; k++) sum += source.GetPixelBilinear((x + (k % 4 + 0.5f) / 4) / w, (y + (k / 4 + 0.5f) / 4) / h);
+            return sum / 16;
+        }
     }
 
     /// <summary>

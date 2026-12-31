@@ -22,7 +22,7 @@ public static class FarmPreview
         materials.Finish();
         SceneBuilder.PostProcess(root);
         view.Show(true);
-        foreach (var t in Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsInactive.Include)) { t.font = View.Fonts.Heading; t.ForceMeshUpdate(); }
+        foreach (var t in Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsInactive.Include)) { t.font = View.Fonts.Main; t.ForceMeshUpdate(); }
         var course = CourseCatalog.Get(id);
         for (var i = 0; i < 6; i++)
         {
