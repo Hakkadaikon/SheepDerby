@@ -84,10 +84,10 @@ public sealed class Hud
         }
 
         // ---- 真ん中の知らせ ----
-        banner = UiKit.Rect(root, "Banner", new(0.5f, 0.5f), new(0, 170), new(1400, 260)).Tilt(4);
+        banner = UiKit.Rect(root, "Banner", new(0.5f, 0.5f), new(0, 262), new(1400, 260)).Tilt(4);
         bannerText = UiKit.Text(banner, "", new(0.5f, 0.5f), default, new(1400, 260), 170, UiKit.Yellow, TextAlignmentOptions.Center).With(Fonts.Heading).Outlined();
-        note = UiKit.Text(root, "", new(0.5f, 0.5f), new(0, 30), new(1200, 70), 46, Color.white, TextAlignmentOptions.Center).With(Fonts.Heading).Outlined();
-        wrong = UiKit.Text(root, "逆走しています！", new(0.5f, 0.5f), new(0, 110), new(1200, 100), 76, UiKit.Red, TextAlignmentOptions.Center).With(Fonts.Heading).Outlined();
+        note = UiKit.Text(root, "", new(0.5f, 0.5f), new(0, 150), new(1200, 70), 46, Color.white, TextAlignmentOptions.Center).With(Fonts.Heading).Outlined();
+        wrong = UiKit.Text(root, "逆走しています！", new(0.5f, 0.5f), new(0, 220), new(1200, 100), 76, UiKit.Red, TextAlignmentOptions.Center).With(Fonts.Heading).Outlined();
         dog = UiKit.Slab(root, "Dog", new(0.5f, 0), new(0, 150), new(440, 92), UiKit.Red);
         UiArt.Put(dog, art[ItemId.Dog], new(0, 0.5f), new(24, 8), new(104, 104));
         UiKit.Text(dog, "牧羊犬が来る！", new(0, 0.5f), new(136, 0), new(300, 80), 34, Color.white);
