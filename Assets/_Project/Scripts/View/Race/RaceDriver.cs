@@ -139,7 +139,7 @@ public sealed class RaceDriver : MonoBehaviour
         {
             ref readonly var r = ref state.Racers[i];
             racers[i].Tick(sim, before[i], r, alpha, motion, r.Rank, effects, voices.Mouth(i));
-            if (racers[i].Stepped && dt > 0 && !r.Air) sfx.Step(racers[i].Position, Mathf.Clamp01(r.Speed / 20), i == session.LocalPlayer);
+            if (racers[i].Stepped && dt > 0 && !r.Air) sfx.Step(racers[i].Position, Mathf.Clamp01(r.Speed / 44), i == session.LocalPlayer);
         }
         ghost?.Tick(flow.Ghost.Simulation, ghostBefore, flow.Ghost.State.Racers[0], alpha, motion, 1, effects, 0);
         ref readonly var me = ref state.Racers[session.LocalPlayer];
@@ -151,7 +151,7 @@ public sealed class RaceDriver : MonoBehaviour
         var rules = sim.Balance.Rules;
         var intro = state.Phase is RacePhase.Countdown ? Mathf.Clamp01(1 - state.PhaseTick / (rules.CountdownFrames - 150f)) : 0;
         raceCamera.Tick(view, me, sim.Course, rules.TopSpeed, input.LookBack && !me.Finished, intro, finished, motion);
-        sfx.Wind(Mathf.Clamp01(me.Speed / 34), me.Drifting && !me.Air ? me.DriftLevel : -1);
+        sfx.Wind(Mathf.Clamp01(me.Speed / 72), me.Drifting && !me.Air ? me.DriftLevel : -1);
         voices.Follow(this);
     }
 

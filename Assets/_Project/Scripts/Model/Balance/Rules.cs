@@ -7,6 +7,7 @@ public sealed class Rules(Func<string, float> read)
 {
     /// <summary>最高速 (m/s)</summary>
     public float TopSpeed { get; } = read(nameof(TopSpeed));
+    public float PlayerRate { get; } = read(nameof(PlayerRate));
     /// <summary>加速の強さ</summary>
     public float Acceleration { get; } = read(nameof(Acceleration));
     /// <summary>踏まないときの減速</summary>

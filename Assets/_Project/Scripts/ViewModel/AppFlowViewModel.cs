@@ -119,7 +119,7 @@ public sealed class AppFlowViewModel : IDisposable
         var sources = new IInputSource[count];
         for (var i = 0; i < count - 1; i++) sources[i] = new CpuInputSource(i, count - 1, table.Cpu(settings.CpuLevel.Value), seed + (uint)i);
         sources[^1] = local;
-        return new(table, new(course, riders, settings.Laps.Value, seed), sources, count - 1);
+        return new(table, new(course, riders, settings.Laps.Value, seed, Player: count - 1), sources, count - 1);
     }
 
     void Next()

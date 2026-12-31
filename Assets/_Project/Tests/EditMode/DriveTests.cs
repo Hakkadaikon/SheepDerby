@@ -80,6 +80,17 @@ public sealed class DriveTests
     }
 
     [Test]
+    public void 手元の人だけ_ほかより少し速い()
+    {
+        var sim = new Simulation(Lab.Balance, new(CourseId.SiloFarm, [0, 0], 3, 7, Player: 1));
+        var inputs = new PlayerInput[2];
+        while (sim.State.Phase is RacePhase.Countdown) sim.Step(inputs);
+        (inputs[0], inputs[1]) = (PlayerInput.From(0, Buttons.Accel), PlayerInput.From(0, Buttons.Accel));
+        for (var t = 0; t < 90; t++) sim.Step(inputs);
+        Assert.That(sim.State.Racers[1].Speed / sim.State.Racers[0].Speed, Is.InRange(1.03f, 1.15f));
+    }
+
+    [Test]
     public void ジャンプ台で飛んで着地する()
     {
         var lab = new Lab(1);

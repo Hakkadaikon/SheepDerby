@@ -81,4 +81,5 @@ public sealed partial class RaceState
 
 /// <summary>1回のレースの組み合わせ。</summary>
 /// <param name="Riders">スタートの並び順の乗り手</param>
-public sealed record RaceConfig(CourseId Course, int[] Riders, int Laps, uint Seed, bool TimeAttack = false);
+/// <param name="Player">最高速をおまけする、手元の人の番号。いなければ -1</param>
+public sealed record RaceConfig(CourseId Course, int[] Riders, int Laps, uint Seed, bool TimeAttack = false, int Player = -1);

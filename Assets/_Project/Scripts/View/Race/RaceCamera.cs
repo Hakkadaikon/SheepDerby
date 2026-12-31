@@ -88,6 +88,6 @@ public sealed class RaceCamera : MonoBehaviour
         look = Mathf.Lerp(look, racer.DriftDir * 2.2f + racer.Steer * 0.8f, Ease(4));
         var facing = Quaternion.LookRotation(aim - eye);
         transform.SetPositionAndRotation(eye + facing * jolt, facing * Quaternion.Euler(0, 0, intro > 0 || finished > 0 ? 0 : -look + jolt.x * 8));
-        Camera.fieldOfView = Mathf.Lerp(Camera.fieldOfView, Fov + fast * 6 + wide * 11 - (finished > 0 ? 14 : 0), Ease(6));
+        Camera.fieldOfView = Mathf.Lerp(Camera.fieldOfView, Fov + fast * 14 + wide * 12 - (finished > 0 ? 14 : 0), Ease(6));
     }
 }

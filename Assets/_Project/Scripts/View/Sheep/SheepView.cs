@@ -107,7 +107,7 @@ public sealed class SheepView : MonoBehaviour
         var run = Mathf.Clamp01((speed - 1.5f) / 9);        // 0=歩き 1=駆け足
         var move = Mathf.Clamp01(speed / 1.2f) * (1 - p.Air);
         // 1周期で進む距離。速いほど歩幅が伸びる。回転は目で追える速さに抑える
-        var cycle = Mathf.Lerp(0.9f, 6.2f, Mathf.Clamp01(speed / 24));
+        var cycle = Mathf.Lerp(0.9f, 6.2f, Mathf.Clamp01(speed / 24)) + Mathf.Max(0, speed - 24) * 0.17f;
         var before = stride;
         stride = Mathf.Repeat(stride + Mathf.Sign(p.Speed) * speed / cycle * dt, 1);
         Stepped = move > 0.3f && (Crossed(before, stride, 0.08f) || Crossed(before, stride, 0.55f));

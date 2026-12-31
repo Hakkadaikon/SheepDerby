@@ -57,7 +57,7 @@ public sealed class ContactTests
     [Test]
     public void 真後ろに付き続けると引っ張られて加速する()
     {
-        var lab = new Lab().Put(0, 20, 0, 22).Put(1, 27, 0, 22).Hold(0, Buttons.Accel).Hold(1, Buttons.Accel);
+        var lab = new Lab().Put(0, 20, 0, Lab.Balance.Rules.TopSpeed * 0.92f).Put(1, 27, 0, Lab.Balance.Rules.TopSpeed * 0.92f).Hold(0, Buttons.Accel).Hold(1, Buttons.Accel);
         Assert.That(lab.Run(100, RaceEventKind.Boost, 0), Is.GreaterThan(0));
     }
 }

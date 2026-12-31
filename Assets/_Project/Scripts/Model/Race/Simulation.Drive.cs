@@ -25,7 +25,7 @@ public sealed partial class Simulation
         Drift(i, ref r, input, (pressed & Buttons.Drift) != 0);
 
         // ---- 速さ ----
-        var top = rules.TopSpeed * stats.Speed * TopRate(r);
+        var top = rules.TopSpeed * stats.Speed * TopRate(r) * (i == Config.Player ? rules.PlayerRate : 1);
         if (r.Boost > 0 || r.Ramming)
         {
             if (r.Speed < top) r.Speed = MathF.Min(top, r.Speed + rules.BoostPush * Dt);

@@ -23,7 +23,7 @@ public sealed class RaceTests
         var seconds = state.Racers.Select(static x => x.FinishTick / 60f).OrderBy(static x => x).ToArray();
         TestContext.Out.WriteLine($"{course} 強さ{level}: {string.Join(" ", seconds.Select(static x => x.ToString("F1")))}");
         Assert.That(state.Racers.Select(static x => x.Rank).OrderBy(static x => x), Is.EqualTo(Enumerable.Range(1, 4)));
-        Assert.That(seconds[0], Is.InRange(60, 160));
+        Assert.That(seconds[0], Is.InRange(35, 100));
         Assert.That(seconds[^1] - seconds[0], Is.LessThan(45), "差が開きすぎる");
     }
 

@@ -161,7 +161,7 @@ public sealed class Hud
     }
 
     /// <summary>速さの棒がいっぱいになる値。加速したときの最高に近い。</summary>
-    const float FullKmh = 130;
+    const float FullKmh = 280;
 
     public bool Visible { set { if (root.gameObject.activeSelf != value) root.gameObject.SetActive(value); } }
 
