@@ -138,6 +138,7 @@ public sealed class CaptureDriver : MonoBehaviour
         {
             pad = InputSystem.AddDevice<Gamepad>();
             keyboard = InputSystem.AddDevice<Keyboard>();
+            if (Mouse.current is { } mouse) InputSystem.DisableDevice(mouse); // 窓の上に置かれたマウスが、別の行を選ばないようにする
             await WaitAsync(1.2f, ct);
             await MenusAsync(ct);
             await DriveAsync(ct);
@@ -176,7 +177,7 @@ public sealed class CaptureDriver : MonoBehaviour
         await ShotAsync("03-settings", ct);
         var level = settings.CpuLevel.Value;
         await TapAsync(Key.RightArrow, ct);
-        Check("左右で設定が変わる", settings.CpuLevel.Value == level + 1);
+        Check("左右で設定が変わる", settings.CpuLevel.Value == level + 1, $"{level}→{settings.CpuLevel.Value}");
         settings.CpuLevel.Set(level);
         await TapAsync(Key.Escape, ct);
         await TapAsync(Key.DownArrow, ct);
