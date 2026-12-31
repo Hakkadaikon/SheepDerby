@@ -1,4 +1,4 @@
-﻿# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
+# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
 #   powershell -ExecutionPolicy Bypass -File Tools\unity-ci.ps1 -Step test|scene|build|build-mono|check
 #   build: 配布版 (IL2CPP)。check: ビルドした exe を自動で操作し、画像と合否を TestResults\check に出す
 param([ValidateSet('test', 'scene', 'build', 'build-mono', 'check')][string]$Step = 'test', [string]$Exe)
@@ -9,8 +9,8 @@ New-Item -ItemType Directory -Force "$root\Logs", $results | Out-Null
 if ($Step -eq 'check') {
   if (-not $Exe) { $Exe = "$root\Build\SheepDerby\SheepDerby.exe" }
   if (-not (Test-Path $Exe)) { Write-Host "exe がありません。先に -Step build を実行してください: $Exe"; exit 1 }
-  # 前回の合格を今回の結果と取り違えないようにする
-  if (Test-Path "$results\check\result.txt") { Remove-Item "$results\check\result.txt" }
+  # 前回の合格を今回の結果と取り違えず、前回の設定と記録も引き継がないようにする
+  if (Test-Path "$results\check") { Get-ChildItem "$results\check" -File | Remove-Item }
   $options = @('-capture', "`"$results\check`"", '-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900', '-logFile', "`"$root\Logs\player.log`"")
   $p = Start-Process $Exe -PassThru -ArgumentList $options
   $null = $p.Handle
