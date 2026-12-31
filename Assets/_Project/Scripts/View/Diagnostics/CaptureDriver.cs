@@ -49,7 +49,7 @@ public sealed class CaptureDriver : MonoBehaviour
     int errors, failed, skipFrames;
     readonly int[] mine = new int[Enum.GetValues(typeof(RaceEventKind)).Length], everyone = new int[Enum.GetValues(typeof(RaceEventKind)).Length];
     readonly List<float> frames = [];
-    CpuInputSource autopilot;
+
     Gamepad pad;
     Keyboard keyboard;
 
@@ -82,13 +82,11 @@ public sealed class CaptureDriver : MonoBehaviour
         lock (report) { errors++; report.WriteLine($"LOG {type}: {message}\n{stack}"); }
     }
 
-    /// <summary>自動操縦の操作を、毎フレーム手元の入力として渡す。</summary>
     void Update()
     {
         if (report is null) return;
         if (skipFrames > 0) skipFrames--; // 画像を書き出したフレームは遅くて当然なので数えない
         else if (flow.IsRunning && driver.Speed == 1) frames.Add(Time.unscaledDeltaTime);
-        if (autopilot is not null && flow.Session.Value is { } s && autopilot.TryGet(s.State.Tick, s.Simulation, out var x)) input.Injected = x;
     }
 
     void Check(string title, bool ok, string detail = "")
@@ -244,7 +242,7 @@ public sealed class CaptureDriver : MonoBehaviour
     }
 
     /// <summary>ここからは強い CPU に運転させる。</summary>
-    void Pilot() => autopilot = new(0, 1, balance.Balance.Cpu(5), 77);
+    void Pilot() => input.Autopilot = new CpuInputSource(flow.Session.Value.LocalPlayer, 0, balance.Balance.Cpu(5), 77);
 
     /// <summary>アイテムを1つずつ使い、見た目を撮る。</summary>
     async UniTask ItemsAsync(CancellationToken ct)
@@ -255,8 +253,7 @@ public sealed class CaptureDriver : MonoBehaviour
             (me.Item, me.Uses, me.Roulette, me.Spin, me.Stumble, me.Startle, me.Shorn) = (id, 1, 0, 0, 0, 0, 0);
             await UniTask.DelayFrame(3, cancellationToken: ct);
             var before = mine[(int)RaceEventKind.ItemUse];
-            autopilot = null;
-            input.Injected = null;
+            input.Autopilot = null;
             await UntilAsync(() => mine[(int)RaceEventKind.ItemUse] > before, 1.5f, ct, () => { if (Time.frameCount % 10 < 5) Keys(Key.W, Key.K); else Keys(Key.W); });
             Check($"アイテム {id}", mine[(int)RaceEventKind.ItemUse] > before);
             Pilot();
@@ -278,7 +275,7 @@ public sealed class CaptureDriver : MonoBehaviour
         driver.Speed = 6;
         await UntilAsync(() => Me.Finished, 40, ct, () => { if (frame++ == 200) ScreenCapture.CaptureScreenshot(Path.Combine(OutputDirectory, "29-far.png")); });
         driver.Speed = 1;
-        Check("完走する", Me.Finished, $"{Me.Rank}位 {Format.Time(Me.FinishTick)}");
+        Check("完走する", Me.Finished && Me.Lap > 3, $"{Me.Rank}位 {Format.Time(Me.FinishTick)}");
         await WaitAsync(2, ct);
         await ShotAsync("30-goal", ct);
         driver.Speed = 6;
@@ -298,6 +295,7 @@ public sealed class CaptureDriver : MonoBehaviour
         flow.PickRiderCommand.Execute(0);
         for (var round = 0; round < 3; round++)
         {
+            Pilot();
             Check($"第{round + 1}戦", flow.Screen.Value is AppScreen.Race && (int)flow.Session.Value.Config.Course == round);
             driver.Speed = 4;
             foreach (var part in (float[])[0.12f, 0.36f, 0.62f, 0.86f])
@@ -329,14 +327,16 @@ public sealed class CaptureDriver : MonoBehaviour
         flow.PlayCommand.Execute(GameMode.TimeAttack);
         flow.PickRiderCommand.Execute(1);
         flow.PickCourseCommand.Execute((int)CourseId.SiloFarm);
+        Pilot();
         driver.Speed = 8;
         Check("タイムアタックの記録", await UntilAsync(() => flow.Screen.Value is AppScreen.Result, 40, ct) && result.NewRecord, result.Rows.Count > 0 ? result.Rows[0].Time : "");
         flow.RetryCommand.Execute(Unit.Default);
+        Pilot();
         Check("過去の自分が出る", flow.Ghost is not null);
         driver.Speed = 3;
         await UntilAsync(() => flow.Session.Value.State.RaceTick > 240, 10, ct);
         driver.Speed = 1;
-        autopilot = null;
+        input.Autopilot = null;
         input.Injected = new(0, Buttons.None);
         await WaitAsync(0.6f, ct);
         await ShotAsync("60-ghost", ct);

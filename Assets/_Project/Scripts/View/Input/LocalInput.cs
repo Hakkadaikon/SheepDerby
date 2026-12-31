@@ -102,10 +102,13 @@ public sealed class LocalInput : MonoBehaviour, IInputSource
 
     /// <summary>自動確認用。実際の入力の代わりに使う。null で元に戻る。</summary>
     internal PlayerInput? Injected { set => injected = value; }
-    internal bool IsInjected => injected is not null;
+    /// <summary>自動確認用の自動操縦。</summary>
+    internal IInputSource Autopilot { get; set; }
+    internal bool IsInjected => injected is not null || Autopilot is not null;
 
     public bool TryGet(int tick, Simulation simulation, out PlayerInput input)
     {
+        if (Autopilot is not null) return Autopilot.TryGet(tick, simulation, out input);
         input = injected ?? PlayerInput.From(steer, held | latched);
         latched = 0;
         return true;
