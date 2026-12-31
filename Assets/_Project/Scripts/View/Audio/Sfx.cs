@@ -171,7 +171,7 @@ public sealed class Sfx : MonoBehaviour
             case RaceEventKind.StartFail when mine: ui.PlayOneShot(lose, 0.6f); break;
             case RaceEventKind.Hop: P(hop, 0.4f, Priority.Small); break;
             case RaceEventKind.Jump: P(hop, 0.7f, Priority.Item, 0.8f); Bleat(at, loud * 0.7f); break;
-            case RaceEventKind.Land when e.Value > 2: P(land, Mathf.Clamp(e.Value * 0.07f, 0.2f, 0.9f), Priority.Item); break;
+            case RaceEventKind.Land when e.Value > 20: P(land, Mathf.Clamp(e.Value * 0.007f, 0.2f, 0.9f), Priority.Item); break;
             case RaceEventKind.DriftLevel when mine: P(spark, 0.35f + e.Value * 0.12f, Priority.Item, 0.8f + e.Value * 0.22f, 0); break;
             case RaceEventKind.Boost: P(dash, 0.55f, Priority.Item, (BoostKind)e.Value is BoostKind.Drift1 ? 1.25f : 1); break;
             case RaceEventKind.Wall when e.Value > 1: P(wall, Mathf.Clamp(e.Value * 0.09f, 0.2f, 0.9f), Priority.Item, 0.85f); break;

@@ -36,7 +36,7 @@ public sealed class RaceCamera : MonoBehaviour
         var power = e.Kind switch
         {
             RaceEventKind.Spin => 0.9f, RaceEventKind.RamHit => 0.6f, RaceEventKind.MoverHit => 0.7f, RaceEventKind.Shear => 0.6f, RaceEventKind.BaleBreak => 0.45f,
-            RaceEventKind.Wall => Mathf.Clamp(e.Value * 0.05f, 0.1f, 0.6f), RaceEventKind.Bump => 0.18f, RaceEventKind.Land => Mathf.Clamp(e.Value * 0.04f, 0, 0.5f), RaceEventKind.Startle => 0.4f, _ => 0,
+            RaceEventKind.Wall => Mathf.Clamp(e.Value * 0.05f, 0.1f, 0.6f), RaceEventKind.Bump => 0.18f, RaceEventKind.Land => Mathf.Clamp(e.Value * 0.004f - 0.12f, 0, 0.5f), RaceEventKind.Startle => 0.4f, _ => 0,
         };
         shake = Mathf.Max(shake, power);
     }

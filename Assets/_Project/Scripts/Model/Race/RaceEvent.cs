@@ -13,7 +13,7 @@ public enum RaceEventKind : byte
     Hop,
     /// <summary>ジャンプ台などから飛んだ。</summary>
     Jump,
-    /// <summary>Value は落ちた速さ。</summary>
+    /// <summary>Value は落ちた速さ (0.1m/s)。</summary>
     Land,
     DriftStart,
     /// <summary>Value は溜まった段。</summary>

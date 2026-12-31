@@ -236,7 +236,7 @@ public sealed class RaceEffects : MonoBehaviour
         switch (e.Kind)
         {
             case RaceEventKind.Hop: Dust(at, 4, 0.18f, Sand, 1.2f); break;
-            case RaceEventKind.Land: Dust(at, 6 + e.Value, 0.2f + 0.02f * e.Value, Sand, 2 + e.Value * 0.2f); break;
+            case RaceEventKind.Land: Dust(at, 5 + e.Value / 10, 0.18f + 0.0018f * e.Value, Sand, 2 + e.Value * 0.02f); break;
             case RaceEventKind.DriftLevel: Ring(at + Vector3.up * 0.1f, 0.5f, 1.8f, 0.28f, Charge(e.Value), Vector3.up); Streaks(at, Vector3.up, 8, 6, 0.03f, 0.35f, Charge(e.Value)); break;
             case RaceEventKind.Boost:
                 Ring(body, 0.5f, 2.4f, 0.3f, (BoostKind)e.Value is BoostKind.Clover ? Green : Yellow);
@@ -337,7 +337,8 @@ public sealed class RaceEffects : MonoBehaviour
         {
             case Shape.Sprite:
             {
-                if (p.Heat == 0) color.a = (byte)(color.a * Mathf.Clamp01(u * 9)); // 煙は急に現れない
+                // 煙は急に現れない。目の前の煙は薄くして、道が見えるようにする
+                if (p.Heat == 0) color.a = (byte)(color.a * Mathf.Clamp01(u * 9) * Mathf.Clamp01((Vector3.Dot(p.Position - t.position, t.forward) - size * 0.5f - 1.2f) / 3));
                 var q = t.rotation * Quaternion.Euler(0, 0, p.Angle);
                 Vector3 x = q * Vector3.right * size, y = q * Vector3.up * size;
                 var n = bv.Count;
