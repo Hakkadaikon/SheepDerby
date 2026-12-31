@@ -10,6 +10,8 @@ public sealed class CourseView : MonoBehaviour
     public Color skyLight, sideLight, groundLight, haze;
     public float hazeNear, hazeFar;
     public Light sun;
+    /// <summary>柵の外で見物する羊の居場所。w は向き（度）。</summary>
+    public Vector4[] watchers = Array.Empty<Vector4>();
 
     public void Show(bool on)
     {
@@ -22,16 +24,4 @@ public sealed class CourseView : MonoBehaviour
         (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor) = (true, FogMode.Linear, haze);
         (RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = (hazeNear, hazeFar);
     }
-}
-
-/// <summary>コースの中で動く物や、触ると消える物の原型。PropBuilder が作る。</summary>
-public sealed class FarmCatalog : ScriptableObject
-{
-    public GameObject box, bale, roll, bigRoll, tractor, clippers, hay, bell, fleece;
-    public static readonly Model.Characters.SheepLook DogLook = new("牧羊犬", 0x1B1A1C, 0xF4F1EA, false, 0xC92A20);
-    public const float DogScale = 0.74f;
-    /// <summary>牧羊犬。羊と同じ骨で動く。</summary>
-    public Sheep.SheepCatalog dog;
-
-
 }
