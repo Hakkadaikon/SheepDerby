@@ -17,6 +17,10 @@ public struct Vtx
     public float Jaw;
     /// <summary>口の中か。色を付けるのに使う。</summary>
     public float Inside;
+    /// <summary>まぶたを閉じたときの動き（m）。</summary>
+    public Vector3 Blink;
+    /// <summary>素体の頂点番号。割った面では意味を持たない。</summary>
+    public int Id;
 
     public static Vtx Lerp(in Vtx a, in Vtx b, float t) => new()
     {
@@ -26,6 +30,7 @@ public struct Vtx
         W = Blend((a.W, 1 - t), (b.W, t)),
         Jaw = Mathf.Lerp(a.Jaw, b.Jaw, t),
         Inside = Mathf.Lerp(a.Inside, b.Inside, t),
+        Blink = Vector3.Lerp(a.Blink, b.Blink, t),
     };
 
     public static BoneWeight Blend(params (BoneWeight w, float k)[] items)
@@ -63,6 +68,9 @@ public struct Vtx
     }
 }
 
+/// <summary>体に合わせた衣服や髪。Hidden は、下に隠れるので描かない素体の頂点。</summary>
+public sealed record Garment(List<Vtx[]> Triangles, HashSet<int> Hidden);
+
 /// <summary>
 /// MakeHuman / MPFB2（CC0）の素体を読み、体型ターゲットを混ぜて Unity 座標系（m, +Z正面, 足元が原点）に変換する。
 /// </summary>
@@ -73,6 +81,11 @@ public sealed class SourceHuman
     public readonly List<Vector3> BoneHeads = [];
     public readonly Dictionary<string, List<Vtx[]>> Groups = [];
     readonly Dictionary<string, Vector3> joints = [];
+    /// <summary>元の座標（dm、右手系）での頂点と、地面の高さ。衣服を体型に合わせるのに使う。</summary>
+    Vector3[] raw;
+    float ground;
+    /// <summary>頂点番号ごとの頂点。Uv は面ごとに違うので持たない。</summary>
+    Vtx[] points;
 
     public Vector3 Joint(string name) => joints[name];
     /// <summary>顎の付け根。口はここを軸に開く。</summary>
@@ -108,15 +121,20 @@ public sealed class SourceHuman
 
         // 体型を混ぜると番号ごとの位置が変わるので、口の範囲は元の形で決める
         var (jaw, inside) = Mouth(positions, faces);
-        foreach (var (name, weight) in targets)
+        foreach (var (name, weight) in targets) Mix(name, weight, positions);
+        var blink = new List<Vector3>(new Vector3[positions.Count]);
+        foreach (var side in (System.ReadOnlySpan<string>)["left", "right"]) Mix($"expression__units__asian__eye-{side}-closure", 1, blink);
+
+        void Mix(string name, float weight, List<Vector3> to)
         {
+            if (weight == 0) return;
             using var gz = new GZipStream(File.OpenRead(Path.Combine(dir, "targets", name + ".target.gz")), CompressionMode.Decompress);
             using var reader = new StreamReader(gz);
             while (reader.ReadLine() is { } line)
             {
                 if (line.Length == 0 || line[0] == '#') continue;
                 var s = line.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
-                positions[int.Parse(s[0])] += new Vector3(F(s[1]), F(s[2]), F(s[3])) * weight;
+                to[int.Parse(s[0])] += new Vector3(F(s[1]), F(s[2]), F(s[3])) * weight;
             }
         }
 
@@ -126,6 +144,7 @@ public sealed class SourceHuman
         var ground = float.MaxValue;
         for (var i = 0; i < 13380; i++) ground = Mathf.Min(ground, p[i].y);
         for (var i = 0; i < p.Length; i++) p[i].y -= ground;
+        (h.raw, h.ground) = ([.. positions], ground);
 
         using (var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "basemesh_vertex_groups.json"))))
             foreach (var g in doc.RootElement.EnumerateObject())
@@ -171,11 +190,14 @@ public sealed class SourceHuman
                 normals[v[0]] += n; normals[v[i]] += n; normals[v[i + 1]] += n;
             }
 
-        Vtx Make(int vi, int ti) => new()
-        {
-            P = p[vi], N = Surface.Unit(normals[vi], Vector3.up), Jaw = jaw[vi], Inside = inside[vi], Uv = ti >= 0 ? uvs[ti] : default,
-            W = weights[vi] is { } w ? Vtx.FromPairs(w) : new BoneWeight { boneIndex0 = h.BoneNames.IndexOf("pelvis"), weight0 = 1 },
-        };
+        h.points = new Vtx[p.Length];
+        for (var i = 0; i < p.Length; i++)
+            h.points[i] = new()
+            {
+                P = p[i], N = Surface.Unit(normals[i], Vector3.up), Jaw = jaw[i], Inside = inside[i], Id = i, Blink = new Vector3(-blink[i].x, blink[i].y, blink[i].z) * 0.1f,
+                W = weights[i] is { } w ? Vtx.FromPairs(w) : new BoneWeight { boneIndex0 = h.BoneNames.IndexOf("pelvis"), weight0 = 1 },
+            };
+        Vtx Make(int vi, int ti) => h.points[vi] with { Uv = ti >= 0 ? uvs[ti] : default };
         foreach (var (g, v, t) in faces)
         {
             if (g.StartsWith("joint-")) continue;
@@ -242,6 +264,82 @@ public sealed class SourceHuman
             }
             return far;
         }
+    }
+
+    /// <summary>MakeHuman の衣服や髪（.mhclo と .obj）を、この体型に合わせて着せる。</summary>
+    public Garment Wear(string dir)
+    {
+        List<(int[] V, Vector3 W, Vector3 Offset)> fit = [];
+        HashSet<int> hidden = [];
+        var scale = Vector3.one;
+        var section = "";
+        foreach (var line in File.ReadLines(Path.Combine(dir, "fit.mhclo")))
+        {
+            var s = line.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
+            if (s.Length == 0 || s[0][0] == '#') continue;
+            if (s[0] is "verts" or "delete_verts") { section = s[0]; continue; }
+            if (s[0] is "x_scale" or "y_scale" or "z_scale")
+            {
+                var axis = s[0][0] - 'x';
+                scale[axis] = Mathf.Abs(raw[int.Parse(s[1])][axis] - raw[int.Parse(s[2])][axis]) / F(s[3]);
+            }
+            else if (section == "delete_verts")
+            {
+                // "12 - 20 35 40 - 44" のように、範囲と1つずつが混ざる
+                for (var i = 0; i < s.Length; i++)
+                {
+                    var from = int.Parse(s[i]);
+                    var to = i + 2 < s.Length && s[i + 1] == "-" ? int.Parse(s[i += 2]) : from;
+                    for (var v = from; v <= to; v++) hidden.Add(v);
+                }
+            }
+            else if (section == "verts" && (char.IsDigit(s[0][0]) || s[0][0] == '-'))
+                fit.Add(s.Length < 9 ? (new[] { int.Parse(s[0]), 0, 0 }, new Vector3(1, 0, 0), Vector3.zero)
+                    : (new[] { int.Parse(s[0]), int.Parse(s[1]), int.Parse(s[2]) }, new Vector3(F(s[3]), F(s[4]), F(s[5])), new Vector3(F(s[6]), F(s[7]), F(s[8]))));
+        }
+
+        var at = new Vtx[fit.Count];
+        for (var i = 0; i < at.Length; i++)
+        {
+            var (v, w, offset) = fit[i];
+            var q = raw[v[0]] * w.x + raw[v[1]] * w.y + raw[v[2]] * w.z + Vector3.Scale(offset, scale);
+            // 重みが負やとても大きいことがあるので、骨と口の動きは 0〜1 に直して混ぜる
+            var k = Vector3.Max(w, Vector3.zero);
+            k /= k.x + k.y + k.z;
+            Vtx a = points[v[0]], b = points[v[1]], c = points[v[2]];
+            at[i] = new() { P = new Vector3(-q.x, q.y, q.z) * 0.1f - Vector3.up * ground, Jaw = a.Jaw * k.x + b.Jaw * k.y + c.Jaw * k.z, Blink = a.Blink * k.x + b.Blink * k.y + c.Blink * k.z, W = Vtx.Blend((a.W, k.x), (b.W, k.y), (c.W, k.z)), Id = i };
+        }
+
+        List<Vector2> uvs = [];
+        List<(int[] V, int[] T)> faces = [];
+        foreach (var line in File.ReadLines(Path.Combine(dir, "mesh.obj")))
+        {
+            var s = line.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
+            if (s.Length < 3) continue;
+            if (s[0] == "vt") uvs.Add(new(F(s[1]), F(s[2])));
+            if (s[0] != "f") continue;
+            var (v, t) = (new int[s.Length - 1], new int[s.Length - 1]);
+            for (var i = 0; i < v.Length; i++)
+            {
+                var q = s[i + 1].Split('/');
+                (v[i], t[i]) = (int.Parse(q[0]) - 1, q.Length > 1 && q[1] != "" ? int.Parse(q[1]) - 1 : -1);
+            }
+            faces.Add((v, t));
+        }
+        foreach (var (v, _) in faces)
+            for (var i = 1; i + 1 < v.Length; i++)
+            {
+                var n = Vector3.Cross(at[v[i + 1]].P - at[v[0]].P, at[v[i]].P - at[v[0]].P);
+                at[v[0]].N += n; at[v[i]].N += n; at[v[i + 1]].N += n;
+            }
+        for (var i = 0; i < at.Length; i++) at[i].N = Surface.Unit(at[i].N, Vector3.up);
+        List<Vtx[]> triangles = [];
+        foreach (var (v, t) in faces)
+            for (var i = 1; i + 1 < v.Length; i++)
+                triangles.Add([Corner(v[0], t[0]), Corner(v[i + 1], t[i + 1]), Corner(v[i], t[i])]);
+        return new(triangles, hidden);
+
+        Vtx Corner(int v, int t) => at[v] with { Uv = t >= 0 ? uvs[t] : default };
     }
 
     static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);

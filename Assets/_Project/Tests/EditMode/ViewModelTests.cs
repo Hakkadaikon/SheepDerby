@@ -48,8 +48,9 @@ public sealed class ViewModelTests
         public readonly CueViewModel Cues;
         public readonly List<Cue> Spoken = [];
 
-        public App()
+        public App(AppSettings saved = null)
         {
+            if (saved is not null) Store.Settings = saved;
             Settings = new(Store);
             Records = new(Store);
             Flow = new(Settings, new Table(), new Auto(), Race, Result, Records);
@@ -83,7 +84,7 @@ public sealed class ViewModelTests
         Assert.That(app.Flow.Session.Value.State.Racers[app.Flow.Session.Value.LocalPlayer].Rider, Is.EqualTo(2));
         app.RunRace();
         Assert.That(app.Flow.Screen.Value, Is.EqualTo(AppScreen.Result));
-        Assert.That(app.Result.Rows.Count, Is.EqualTo(8));
+        Assert.That(app.Result.Rows.Count, Is.EqualTo(4));
         Assert.That(app.Result.Rows.Count(static x => x.Local), Is.EqualTo(1));
         Assert.That(app.Spoken.Select(static x => x.Scene), Is.SupersetOf(new[] { "title", "select", "ready", "go", "start", "win" }));
     }
@@ -101,7 +102,7 @@ public sealed class ViewModelTests
             app.Flow.NextCommand.Execute(Unit.Default);
         }
         Assert.That(app.Flow.Screen.Value, Is.EqualTo(AppScreen.Cup));
-        Assert.That(app.Result.Rows.Sum(static x => x.Points), Is.EqualTo(58 * 3));
+        Assert.That(app.Result.Rows.Sum(static x => x.Points), Is.EqualTo(45 * 3));
         Assert.That(app.Result.Rows.Select(static x => x.Points), Is.Ordered.Descending);
         app.Flow.NextCommand.Execute(Unit.Default);
         Assert.That(app.Flow.Screen.Value, Is.EqualTo(AppScreen.Title));
@@ -152,6 +153,17 @@ public sealed class ViewModelTests
     }
 
     [Test]
+    public void 人数の多かった版の設定が残っていても_4人で走れる()
+    {
+        var app = new App(new() { Laps = 1, Racers = 8, Rider = 7 });
+        Assert.That((app.Settings.Racers.Value, app.Settings.Rider.Value), Is.EqualTo((4, 3)));
+        app.Flow.PlayCommand.Execute(GameMode.Single);
+        app.Flow.PickRiderCommand.Execute(app.Settings.Rider.Value);
+        app.Flow.PickCourseCommand.Execute(0);
+        Assert.That(app.Flow.Session.Value.State.Racers.Length, Is.EqualTo(4));
+    }
+
+    [Test]
     public void 順位表は全員を1度ずつ並べる()
     {
         var app = new App();
@@ -159,7 +171,7 @@ public sealed class ViewModelTests
         app.Flow.PickRiderCommand.Execute(0);
         app.Flow.PickCourseCommand.Execute(2);
         for (var t = 0; t < 1200; t++) { app.Flow.Session.Value.TryStep(); app.Flow.AfterTick(); }
-        Assert.That(app.Race.Standings.Select(static x => x.Racer).OrderBy(static x => x), Is.EqualTo(Enumerable.Range(0, 8)));
+        Assert.That(app.Race.Standings.Select(static x => x.Racer).OrderBy(static x => x), Is.EqualTo(Enumerable.Range(0, 4)));
         Assert.That(app.Race.Standings[app.Race.Rank.Value - 1].Local, Is.True);
     }
 
@@ -197,12 +209,12 @@ public sealed class ViewModelTests
         var app = new App();
         app.Settings.CpuLevel.Set(5);
         app.Settings.SfxVolume.Set(0.1f);
-        app.Settings.Rider.Set(4);
+        app.Settings.Rider.Set(3);
         app.Settings.Course.Set(2);
         app.Settings.Reset();
         var fresh = new AppSettings();
         Assert.That((app.Settings.CpuLevel.Value, app.Settings.Laps.Value, app.Settings.SfxVolume.Value), Is.EqualTo((fresh.CpuLevel, fresh.Laps, fresh.SfxVolume)));
-        Assert.That((app.Settings.Rider.Value, app.Settings.Course.Value), Is.EqualTo((4, 2)));
+        Assert.That((app.Settings.Rider.Value, app.Settings.Course.Value), Is.EqualTo((3, 2)));
     }
 
     [TestCase(0, "-:--.--"), TestCase(60, "0:01.00"), TestCase(5430, "1:30.50")]
@@ -214,7 +226,7 @@ public sealed class ViewModelTests
         var file = System.IO.Path.Combine(Here(), "../../../../Tools/Voice/lines.csv");
         var have = System.IO.File.ReadLines(file).Skip(1).Select(static x => x.Split(',')).Select(static x => x[0] + "-" + x[1]).ToHashSet();
         foreach (var scene in new[] { "select", "start", "boost", "ram", "hit", "hurt", "shear", "startle", "overtake", "golden", "jump", "win", "lose" })
-            for (var i = 0; i < 8; i++) Assert.That(have, Does.Contain($"c{i}-{scene}"));
+            for (var i = 0; i < 4; i++) Assert.That(have, Does.Contain($"c{i}-{scene}"));
 
         static string Here([System.Runtime.CompilerServices.CallerFilePath] string path = "") => System.IO.Path.GetDirectoryName(path);
     }

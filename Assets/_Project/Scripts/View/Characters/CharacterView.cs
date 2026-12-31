@@ -14,26 +14,29 @@ public sealed class CharacterView : MonoBehaviour
     HumanRig rig;
     RiderPoser poser;
     Color flash;
-    /// <summary>口を開ける形を持つ部品と、口の中にしかない部品。</summary>
-    readonly List<SkinnedMeshRenderer> jaws = [], insides = [];
-    float mouth;
+    /// <summary>口を開ける形・まぶたを閉じる形を持つ部品と、口の中にしかない部品。</summary>
+    readonly List<(SkinnedMeshRenderer Renderer, int Shape)> jaws = [], lids = [];
+    readonly List<SkinnedMeshRenderer> insides = [];
+    float mouth, lid, nextBlink;
     Mesh backText;
 
     /// <summary>頭のボーン。名札やエフェクトの位置に使う。</summary>
     public Transform Head => rig.Bone(BoneId.Head);
     public Transform Chest => rig.Bone(BoneId.Spine03);
 
-    public static CharacterView Create(CharacterCatalog catalog, Appearance look, Transform parent)
+    /// <param name="who">Roster の番号</param>
+    public static CharacterView Create(CharacterCatalog catalog, int who, Transform parent)
     {
+        var look = Roster.All[who].Rider;
         var view = new GameObject(look.Name).AddComponent<CharacterView>();
         view.transform.SetParent(parent, false);
-        view.Build(catalog, look);
+        view.nextBlink = 1 + who * 0.37f; // みんなが同時にまばたきしないようにする
+        view.Build(catalog.riders[who], look);
         return view;
     }
 
-    void Build(CharacterCatalog catalog, Appearance look)
+    void Build(RiderBody body, Appearance look)
     {
-        var body = catalog[look.Body];
         rig = new GameObject("Rig").AddComponent<HumanRig>();
         rig.transform.SetParent(transform, false);
         // 倍率は rig の親で掛け、rig の回転（転がる・倒れる）と混ざらないようにする
@@ -50,44 +53,23 @@ public sealed class CharacterView : MonoBehaviour
         rig.Setup(bones);
         poser = new RiderPoser(rig, transform.localScale.x);
 
-        var top = (int)look.Top;
-        Part("Skin", body.skins[top], catalog.skin, look.Skin);
-        Part("Eyes", body.eyes, catalog.eye, 0xFFFFFF);
-        insides.Add(Part("Teeth", body.teeth, catalog.mouth, 0xF1EADB));
-        insides.Add(Part("Tongue", body.tongue, catalog.mouth, 0xA8524E));
-        foreach (var x in insides) x.enabled = false;
-        Part("Brows", body.brows, catalog.hair, look.HairColor);
-        Part("Hair", body.hairs[(int)look.Hair], catalog.hair, look.HairColor);
-        Part("Top", body.tops[top], catalog.cloth, look.TopColor);
-        // 長ランの下は白いさらし代わりのタンクトップ
-        if (look.Top is TopStyle.LongCoat) Part("Inner", body.inner, catalog.cloth, 0xE9E5DC);
-        Part("Pants", body.pants, catalog.cloth, look.PantsColor);
-        Part("Shoes", body.shoes, catalog.shoes, look.ShoesColor);
-        if (look.Apron) Part("Apron", body.apron, catalog.apron, look.ApronColor);
-        if (look.Sunglasses) Part("Sunglasses", body.sunglasses, catalog.glasses, 0x0B0B0E);
-        if (look.Glasses) Part("Glasses", body.glasses, catalog.glasses, 0x1A1714);
-        if (look.Mustache) Part("Mustache", body.mustache, catalog.hair, look.HairColor);
-        if (look.Necktie) Part("Necktie", body.necktie, catalog.cloth, look.HeadbandColor);
-        if (look.Headband) Part("Headband", body.headband, catalog.cloth, look.HeadbandColor);
-        if (look.BackText is { Length: > 0 } text) AddBackText(text, look.TopColor, body.tops[top], bones);
-
-        SkinnedMeshRenderer Part(string part, Mesh mesh, Material source, Rgb color)
+        foreach (var part in body.parts)
         {
-            if (mesh == null || mesh.vertexCount == 0) return null;
-            var renderer = new GameObject(part).AddComponent<SkinnedMeshRenderer>();
+            var renderer = new GameObject(part.name).AddComponent<SkinnedMeshRenderer>();
             renderer.transform.SetParent(rig.transform, false);
-            var material = new Material(source);
-            material.SetColor(BaseColor, new Color32(color.R, color.G, color.B, 255));
+            var material = new Material(part.material);
             materials.Add((material, material.GetColor(BaseColor)));
-            renderer.sharedMesh = mesh;
+            renderer.sharedMesh = part.mesh;
             renderer.sharedMaterial = material;
             renderer.bones = bones;
             renderer.rootBone = rig.Bone(BoneId.Pelvis);
             // どんな姿勢でも入る大きさにして、毎フレームの計算を省く
             renderer.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.8f);
             renderer.gameObject.layer = gameObject.layer;
-            if (mesh.blendShapeCount > 0) jaws.Add(renderer);
-            return renderer;
+            if (part.mesh.GetBlendShapeIndex("Jaw") is >= 0 and var jaw) jaws.Add((renderer, jaw));
+            if (part.mesh.GetBlendShapeIndex("Blink") is >= 0 and var lid) lids.Add((renderer, lid));
+            if (part.inMouth) { insides.Add(renderer); renderer.enabled = false; }
+            if (part.name == "Clothes" && look.BackText is { Length: > 0 } text) AddBackText(text, look.TopColor, part.mesh, bones);
         }
     }
 
@@ -202,7 +184,23 @@ public sealed class CharacterView : MonoBehaviour
     }
 
     /// <param name="dt">前回からの実時間（秒）</param>
-    public void Apply(in RidePose pose, float dt) => poser.Apply(pose, dt);
+    public void Apply(in RidePose pose, float dt)
+    {
+        poser.Apply(pose, dt);
+        Blink(Mathf.Clamp01(pose.Hurt * 1.4f), dt);
+    }
+
+    /// <summary>数秒おきにまばたきする。痛いときは目をつぶる。</summary>
+    void Blink(float shut, float dt)
+    {
+        const float duration = 0.16f;
+        nextBlink -= dt;
+        if (nextBlink < -duration) nextBlink = 2.2f + Mathf.Repeat(Time.time * 1.7f, 2.6f);
+        var next = Mathf.Max(shut, nextBlink < 0 ? 1 - Mathf.Abs(nextBlink / duration * 2 + 1) : 0);
+        if (Mathf.Abs(next - lid) < 0.01f) return;
+        lid = next;
+        foreach (var (x, shape) in lids) x.SetBlendShapeWeight(shape, lid * 100);
+    }
 
     /// <summary>口の開き（0〜1）。声の大きさに合わせて毎フレーム渡す。開くのは速く、閉じるのは少し遅い。</summary>
     public void SetMouth(float open, float dt)
@@ -211,7 +209,7 @@ public sealed class CharacterView : MonoBehaviour
         if (next < 0.004f) next = 0;
         if (next == mouth) return;
         mouth = next;
-        foreach (var x in jaws) x.SetBlendShapeWeight(0, mouth * 100);
+        foreach (var (x, shape) in jaws) x.SetBlendShapeWeight(shape, mouth * 100);
         foreach (var x in insides) x.enabled = mouth > 0; // 閉じている間は描かない
     }
     /// <summary>いまの口の開き。</summary>

@@ -1,6 +1,7 @@
 using System;
 using ObservableCollections;
 using R3;
+using SheepDerby.Model.Characters;
 using SheepDerby.Model.Balance;
 using SheepDerby.Model.Race;
 using SheepDerby.ViewModel;
@@ -24,8 +25,8 @@ public sealed class Hud
     readonly TextMeshProUGUI ramText;
     readonly RectTransform[] hints = new RectTransform[2];
     readonly CourseMap map;
-    readonly Image[] dots = new Image[8];
-    readonly (RectTransform Rect, Glass Back, RawImage Face, TextMeshProUGUI Name)[] rows = new (RectTransform, Glass, RawImage, TextMeshProUGUI)[8];
+    readonly Image[] dots = new Image[Roster.All.Length];
+    readonly (RectTransform Rect, Glass Back, RawImage Face, TextMeshProUGUI Name)[] rows = new (RectTransform, Glass, RawImage, TextMeshProUGUI)[Roster.All.Length];
     float bannerAge = 9, rankAge = 9, itemAge = 9;
 
     public Hud(Transform parent, UiArt art, RaceViewModel race, LocalInput input, BalanceFiles balance)

@@ -19,10 +19,10 @@ public sealed class RaceTests
     [Test]
     public void どのコースでも_どの強さのCPUも走り切る([Values] CourseId course, [Values(1, 3, 5)] int level)
     {
-        var state = Finish(Lab.CpuRace(course, [.. Enumerable.Repeat(level, 8)], 11));
+        var state = Finish(Lab.CpuRace(course, [.. Enumerable.Repeat(level, 4)], 11));
         var seconds = state.Racers.Select(static x => x.FinishTick / 60f).OrderBy(static x => x).ToArray();
         TestContext.Out.WriteLine($"{course} 強さ{level}: {string.Join(" ", seconds.Select(static x => x.ToString("F1")))}");
-        Assert.That(state.Racers.Select(static x => x.Rank).OrderBy(static x => x), Is.EqualTo(Enumerable.Range(1, 8)));
+        Assert.That(state.Racers.Select(static x => x.Rank).OrderBy(static x => x), Is.EqualTo(Enumerable.Range(1, 4)));
         Assert.That(seconds[0], Is.InRange(60, 160));
         Assert.That(seconds[^1] - seconds[0], Is.LessThan(45), "差が開きすぎる");
     }
@@ -33,7 +33,7 @@ public sealed class RaceTests
         var (weak, strong) = (0f, 0f);
         for (var seed = 1u; seed <= 6; seed++)
         {
-            var state = Finish(Lab.CpuRace((CourseId)(seed % 3), [1, 5, 1, 5, 1, 5, 1, 5], seed));
+            var state = Finish(Lab.CpuRace((CourseId)(seed % 3), [1, 5, 1, 5], seed));
             weak += state.Racers.Where(static (_, i) => i % 2 == 0).Sum(static x => x.Rank);
             strong += state.Racers.Where(static (_, i) => i % 2 == 1).Sum(static x => x.Rank);
         }
@@ -79,14 +79,14 @@ public sealed class RaceTests
     [Test, Explicit("調整用の集計")]
     public void 乗り手ごとの勝ちやすさ()
     {
-        var sum = new float[8];
+        var sum = new float[4];
         const int races = 48;
         for (var seed = 1u; seed <= races; seed++)
         {
-            int[] riders = [.. Enumerable.Range(0, 8).Select(i => (i + (int)seed) % 8)];
-            var state = Finish(Lab.CpuRace((CourseId)(seed % 3), [.. Enumerable.Repeat(4, 8)], seed, riders: riders));
+            int[] riders = [.. Enumerable.Range(0, 4).Select(i => (i + (int)seed) % 4)];
+            var state = Finish(Lab.CpuRace((CourseId)(seed % 3), [.. Enumerable.Repeat(4, 4)], seed, riders: riders));
             foreach (var x in state.Racers) sum[x.Rider] += x.Rank;
         }
-        for (var i = 0; i < 8; i++) TestContext.Out.WriteLine($"{Lab.Balance.Rider(i).Name}: 平均 {sum[i] / races:F2} 位");
+        for (var i = 0; i < 4; i++) TestContext.Out.WriteLine($"{Lab.Balance.Rider(i).Name}: 平均 {sum[i] / races:F2} 位");
     }
 }

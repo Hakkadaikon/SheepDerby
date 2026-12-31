@@ -122,6 +122,7 @@ public static class Surface
         List<Vector2> uvs = [];
         List<BoneWeight> weights = [];
         List<float> open = [];
+        List<Vector3> blinks = [];
         Dictionary<(int, Vector3Int, Vector3Int, Vector2Int, int), int> lookup = [];
         var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
         var indices = new List<int>[submeshes.Count];
@@ -135,7 +136,7 @@ public static class Surface
                     if (!lookup.TryGetValue(key, out var i))
                     {
                         lookup[key] = i = positions.Count;
-                        positions.Add(v.P); normals.Add(v.N); uvs.Add(v.Uv); weights.Add(v.W); open.Add(v.Jaw);
+                        positions.Add(v.P); normals.Add(v.N); uvs.Add(v.Uv); weights.Add(v.W); open.Add(v.Jaw); blinks.Add(v.Blink);
                     }
                     indices[s].Add(i);
                 }
@@ -156,6 +157,7 @@ public static class Surface
             for (var i = 0; i < delta.Length; i++) delta[i] = (hinge + turn * (positions[i] - hinge) - positions[i]) * open[i];
             mesh.AddBlendShapeFrame("Jaw", 100, delta, null, null);
         }
+        if (blinks.Exists(static x => x != Vector3.zero)) mesh.AddBlendShapeFrame("Blink", 100, blinks.ToArray(), null, null);
         mesh.RecalculateTangents();
         mesh.RecalculateBounds();
         return mesh;

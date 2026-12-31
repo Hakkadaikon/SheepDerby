@@ -14,10 +14,10 @@ public sealed partial class AppSettings
     [Setting(0, 1)] public float VoiceVolume { get; set; } = 0.9f;
     [Setting(0, 1)] public float CameraShake { get; set; } = 1;
     [Setting(1, 5)] public int CpuLevel { get; set; } = 3;
-    [Setting(2, 8)] public int Racers { get; set; } = 8;
+    [Setting(2, 4)] public int Racers { get; set; } = 4;
     [Setting(1, 5)] public int Laps { get; set; } = 3;
     /// <summary>Roster.All の番号。</summary>
-    [Setting(0, 7)] public int Rider { get; set; }
+    [Setting(0, 3)] public int Rider { get; set; }
     /// <summary>CourseId の値。</summary>
     [Setting(0, 2)] public int Course { get; set; }
 }

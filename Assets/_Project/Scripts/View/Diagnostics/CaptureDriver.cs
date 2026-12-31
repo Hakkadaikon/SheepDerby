@@ -5,6 +5,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using MessagePipe;
 using R3;
+using SheepDerby.Model.Characters;
 using SheepDerby.Model.Balance;
 using SheepDerby.Model.Courses;
 using SheepDerby.Model.Cpu;
@@ -321,7 +322,7 @@ public sealed class CaptureDriver : MonoBehaviour
             flow.NextCommand.Execute(Unit.Default);
             await WaitAsync(0.3f, ct);
         }
-        Check("総合結果", flow.Screen.Value is AppScreen.Cup && result.Rows.Count == 8);
+        Check("総合結果", flow.Screen.Value is AppScreen.Cup && result.Rows.Count == Roster.All.Length);
         await WaitAsync(0.7f, ct);
         await ShotAsync("51-cup", ct);
         flow.NextCommand.Execute(Unit.Default);

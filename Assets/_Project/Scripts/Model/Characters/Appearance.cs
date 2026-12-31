@@ -3,9 +3,12 @@ using MemoryPack;
 namespace SheepDerby.Model.Characters;
 
 public enum BodyType : byte { Slim, Normal, Heavy }
-/// <summary>髪型。CharacterCatalog の並びと同じ。値は末尾に足す。</summary>
-public enum HairStyle : byte { Buzz, Short, Pompadour, Mohawk, Long, Barcode, Horseshoe }
-public enum TopStyle : byte { TShirt, LongCoat, Tank }
+/// <summary>髪型。値は末尾に足す。Crop は短い髪、Swept は横へ流した髪、Thin は流した髪が薄くなったもの。</summary>
+public enum HairStyle : byte { Buzz, Short, Pompadour, Mohawk, Long, Barcode, Horseshoe, Crop, Swept, Thin }
+/// <summary>服の上下の組。値は末尾に足す。</summary>
+public enum TopStyle : byte { TShirt, LongCoat, Tank, Suit, Overalls, Jacket, Polo, Sweater, WorkShirt }
+/// <summary>かぶる物。値は末尾に足す。</summary>
+public enum HatStyle : byte { None, Straw, Cap }
 
 /// <summary>0xRRGGBB の色。Unity の型を使わず、そのまま保存・送信できる。</summary>
 [MemoryPackable]
@@ -14,13 +17,16 @@ public readonly partial record struct Rgb(byte R, byte G, byte B)
     public static implicit operator Rgb(int hex) => new((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex);
 }
 
-/// <summary>乗り手の見た目。速さには影響しない（性能は riders.csv）。</summary>
+/// <summary>乗り手の見た目。速さには影響しない（性能は riders.csv）。顔立ちと体つきは CharacterBuilder が決める。</summary>
+/// <param name="Stubble">無精ひげの濃さ（0〜1）</param>
+/// <param name="Grey">白髪の割合（0〜1）</param>
 public sealed record Appearance(
     string Name, BodyType Body, float Height, Rgb Skin,
     HairStyle Hair, Rgb HairColor,
     TopStyle Top, Rgb TopColor, Rgb PantsColor, Rgb ShoesColor,
     bool Apron = false, Rgb ApronColor = default, bool Sunglasses = false, string BackText = "",
-    bool Glasses = false, bool Mustache = false, bool Headband = false, Rgb HeadbandColor = default, bool Necktie = false);
+    bool Glasses = false, bool Mustache = false, bool Headband = false, Rgb HeadbandColor = default, bool Necktie = false,
+    HatStyle Hat = HatStyle.None, Rgb HatColor = default, float Stubble = 0, float Grey = 0);
 
 /// <summary>羊の見た目。</summary>
 public sealed record SheepLook(string Name, Rgb Wool, Rgb Face, bool Horns, Rgb Cloth);
@@ -36,28 +42,16 @@ public static class Roster
     public static readonly Entry[] All =
     [
         new("営業部長", "接待で鍛えた足腰、とくと見よ",
-            new("部長", BodyType.Normal, 1.70f, 0xE0B08E, HairStyle.Barcode, 0x231E1B, TopStyle.LongCoat, 0x3A4152, 0x3A4152, 0x1C1614, Glasses: true, HeadbandColor: 0xB3202C, Necktie: true),
+            new("部長", BodyType.Normal, 1.70f, 0xD9AC8C, HairStyle.Thin, 0x2A2522, TopStyle.Suit, 0x2C3444, 0x2C3444, 0x1C1614, Glasses: true, Necktie: true, Stubble: 0.12f, Grey: 0.45f),
             new("ウール係長", 0xF1EBDD, 0x2B2523, true, 0x24407A)),
         new("牧場主", "この道三十年、羊のことなら任せろ",
-            new("牧場主", BodyType.Heavy, 1.74f, 0xC98E68, HairStyle.Horseshoe, 0x6B625A, TopStyle.TShirt, 0xA8452F, 0x3C5273, 0x4A3322, Mustache: true),
+            new("牧場主", BodyType.Heavy, 1.74f, 0xBE8460, HairStyle.Horseshoe, 0x8C857C, TopStyle.Overalls, 0x9A4A38, 0x47617F, 0x5A3E28, Mustache: true, Hat: HatStyle.Straw, HatColor: 0xD8BC82, Stubble: 0.55f, Grey: 0.7f),
             new("メリーさん", 0xFBF7EC, 0xE9D9C6, false, 0xA8452F)),
-        new("元ヤン", "昔は単車、いまは羊だ",
-            new("元ヤン", BodyType.Slim, 1.76f, 0xD9A47F, HairStyle.Pompadour, 0x2A1D16, TopStyle.LongCoat, 0x1B1B22, 0x1B1B22, 0xE8E8E8, BackText: "羊上等"),
-            new("黒羊のゴロー", 0x35302F, 0x171314, true, 0x7A1FA0)),
-        new("体育教師", "声が小さい！　もう一周！",
-            new("体育教師", BodyType.Normal, 1.78f, 0xC98A62, HairStyle.Buzz, 0x1A1615, TopStyle.TShirt, 0xD6263A, 0x20262E, 0xF0F0F0, Headband: true, HeadbandColor: 0xF4F2EC),
-            new("スパルタ号", 0xEFE6D2, 0x5B4334, true, 0xD6263A)),
-        new("ラーメン屋", "のびる前に、ゴールする",
-            new("ラーメン屋", BodyType.Heavy, 1.68f, 0xDFA680, HairStyle.Buzz, 0x2B2421, TopStyle.TShirt, 0x1F1F22, 0x26262B, 0xE9E9E2, Apron: true, ApronColor: 0x26262B, Mustache: true, Headband: true, HeadbandColor: 0xF4F2EC),
-            new("チャーシュー", 0xE8D2A6, 0xC9A27E, false, 0xE0A526)),
-        new("ロックおじさん", "ファンは、まだ三人いる",
-            new("ロックおじさん", BodyType.Slim, 1.82f, 0xE3B493, HairStyle.Long, 0xA9A39A, TopStyle.Tank, 0x141416, 0x2A2C33, 0x101010, Sunglasses: true, Mustache: true),
-            new("ヘビーウール", 0xC9C4BC, 0x201C1D, true, 0x111113)),
         new("八百屋の大将", "羊もキャベツも、鮮度が命",
-            new("八百屋", BodyType.Normal, 1.66f, 0xD59A72, HairStyle.Short, 0x4A4440, TopStyle.TShirt, 0xF2F0EA, 0x35507A, 0x2E5B34, Apron: true, ApronColor: 0x2E7A3C, Headband: true, HeadbandColor: 0x2F5BA8),
+            new("八百屋", BodyType.Normal, 1.66f, 0xC78E69, HairStyle.Crop, 0x3B3531, TopStyle.TShirt, 0xE8E6DF, 0x3E5F8C, 0x3C4A3C, Apron: true, ApronColor: 0x2A5E38, Hat: HatStyle.Cap, HatColor: 0x2B4A72, Stubble: 0.25f, Grey: 0.5f),
             new("レタス丸", 0xF6F3E6, 0x3A302B, false, 0x2E7A3C)),
         new("トラック野郎", "積み荷は、男のロマンだ",
-            new("トラック野郎", BodyType.Heavy, 1.80f, 0xB97F5A, HairStyle.Horseshoe, 0x1E1A18, TopStyle.Tank, 0xF0EDE4, 0x5A6B45, 0x3B2A1E, Sunglasses: true, Headband: true, HeadbandColor: 0xD6263A),
+            new("トラック野郎", BodyType.Heavy, 1.80f, 0xAF7855, HairStyle.Crop, 0x211C19, TopStyle.Sweater, 0x2F3E52, 0x5A5540, 0x3B2A1E, Sunglasses: true, Stubble: 0.9f, Grey: 0.1f),
             new("デコトラ丸", 0xF3E3E0, 0x4A3A36, true, 0x2F5BE8)),
     ];
 }

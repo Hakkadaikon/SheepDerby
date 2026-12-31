@@ -14,7 +14,7 @@ public sealed record ResultRow(int Place, int Rider, string Name, string Sheep, 
 public sealed class ResultViewModel
 {
     /// <summary>1位から順にもらえる点。</summary>
-    static readonly int[] Score = [15, 12, 10, 8, 6, 4, 2, 1];
+    static readonly int[] Score = [15, 12, 10, 8];
 
     readonly int[] points = new int[Roster.All.Length];
 

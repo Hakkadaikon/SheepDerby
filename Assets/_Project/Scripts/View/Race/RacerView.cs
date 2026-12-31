@@ -31,7 +31,7 @@ public sealed class RacerView
     {
         var entry = Roster.All[who];
         sheep = SheepView.Create(sheepCatalog, entry.Sheep, parent);
-        rider = CharacterView.Create(people, entry.Rider, sheep.transform);
+        rider = CharacterView.Create(people, who, sheep.transform);
         root = sheep.transform;
         ghost = ghostMaterial != null;
         if (!ghost) return;

@@ -14,7 +14,7 @@ namespace SheepDerby.View;
 /// </summary>
 public sealed class Voices : MonoBehaviour
 {
-    const int MaxRacers = 8;
+    const int MaxRacers = 4;
     /// <summary>自分以外の声は、この間隔（秒）より続けて出さない。</summary>
     const float OthersInterval = 1.6f, SameInterval = 2.4f;
 

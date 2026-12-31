@@ -137,8 +137,8 @@ public sealed class ItemTests
     {
         int Strong(int racer)
         {
-            var lab = new Lab(8, seed: 99);
-            for (var i = 0; i < 8; i++) lab.Put(i, 200 - i * 12);
+            var lab = new Lab(4, seed: 99);
+            for (var i = 0; i < 4; i++) lab.Put(i, 200 - i * 12);
             var n = 0;
             for (var t = 0; t < 300; t++)
             {
@@ -149,6 +149,6 @@ public sealed class ItemTests
             return n;
         }
         Assert.That(Strong(0), Is.Zero);
-        Assert.That(Strong(7), Is.GreaterThan(100));
+        Assert.That(Strong(3), Is.GreaterThan(100));
     }
 }
