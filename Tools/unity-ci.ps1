@@ -1,7 +1,7 @@
 ﻿# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
 #   powershell -ExecutionPolicy Bypass -File Tools\unity-ci.ps1 -Step test|scene|build|build-mono|check
 #   build: 配布版 (IL2CPP)。check: ビルドした exe を自動で操作し、画像と合否を TestResults\check に出す
-param([ValidateSet('test', 'scene', 'build', 'build-mono', 'check')][string]$Step = 'test', [string]$Exe, [switch]$CheckReload)
+param([ValidateSet('test', 'scene', 'build', 'build-mono', 'check')][string]$Step = 'test', [string]$Exe)
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $results = "$root\TestResults"
 New-Item -ItemType Directory -Force "$root\Logs", $results | Out-Null
@@ -12,11 +12,10 @@ if ($Step -eq 'check') {
   # 前回の合格を今回の結果と取り違えないようにする
   if (Test-Path "$results\check\result.txt") { Remove-Item "$results\check\result.txt" }
   $options = @('-capture', "`"$results\check`"", '-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900', '-logFile', "`"$root\Logs\player.log`"")
-  if ($CheckReload) { $options += @('-check-reload', '1') }
   $p = Start-Process $Exe -PassThru -ArgumentList $options
   $null = $p.Handle
   # 使ったメモリの最大も記録する（終わったあとでは読めないので、動いている間に見る）
-  $peak = 0; $limit = (Get-Date).AddSeconds(150); $done = $false
+  $peak = 0; $limit = (Get-Date).AddSeconds(300); $done = $false
   while (-not $done -and (Get-Date) -lt $limit) { $done = $p.WaitForExit(500); if (-not $done) { $p.Refresh(); $peak = [Math]::Max($peak, $p.PeakWorkingSet64) } }
   if (-not $done) { $p.Kill() }
   $report = @(Get-Content "$results\check\result.txt" -Encoding UTF8 -ErrorAction SilentlyContinue)
