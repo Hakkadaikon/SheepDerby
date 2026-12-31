@@ -24,7 +24,7 @@ public static class SheepBuilder
         new(-0.15f, 0.70f, -0.36f), new(0.15f, 0.70f, -0.36f), new(-0.155f, 0.38f, -0.46f), new(0.155f, 0.38f, -0.46f), new(-0.155f, 0.075f, -0.44f), new(0.155f, 0.075f, -0.44f),
     ];
 
-    static readonly int[] Parents = [-1, 0, 1, 2, 3, 3, 3, 0, 1, 1, 8, 9, 10, 11, 0, 0, 14, 15, 16, 17];
+    internal static readonly int[] Parents = [-1, 0, 1, 2, 3, 3, 3, 0, 1, 1, 8, 9, 10, 11, 0, 0, 14, 15, 16, 17];
 
     [MenuItem("Tools/おっさん羊ダービー/羊を再生成")]
     public static SheepCatalog Build()
@@ -62,7 +62,7 @@ public static class SheepBuilder
         static Mesh Save(string part, List<Vtx[]> triangles) => AssetUtil.Save(Surface.ToMesh(part, [triangles], Heads), $"{Folder}/{part}.asset");
     }
 
-    static BoneWeight Only(SheepBone bone) => new() { boneIndex0 = (int)bone, weight0 = 1 };
+    internal static BoneWeight Only(SheepBone bone) => new() { boneIndex0 = (int)bone, weight0 = 1 };
     static Vector3 Mirror(Vector3 p) => new(Mathf.Abs(p.x), p.y, p.z);
 
     // ---- 形 ----
@@ -247,7 +247,7 @@ public static class SheepBuilder
         return mesh;
     }
 
-    static void Ring(List<Vtx[]> to, Vector3 center, Quaternion turn, float radius, float thickness, float height, BoneWeight weight)
+    internal static void Ring(List<Vtx[]> to, Vector3 center, Quaternion turn, float radius, float thickness, float height, BoneWeight weight)
     {
         const int around = 40, section = 8;
         Vtx At(int i, int j)
@@ -263,7 +263,7 @@ public static class SheepBuilder
     }
 
     /// <summary>つぶした球。uv は front から見た位置。</summary>
-    static List<Vtx[]> Ball(Vector3 center, Vector3 radius, SheepBone bone, int detail, Vector3? front = null)
+    internal static List<Vtx[]> Ball(Vector3 center, Vector3 radius, SheepBone bone, int detail, Vector3? front = null)
     {
         List<Vtx[]> result = [];
         var look = Quaternion.LookRotation(front ?? Vector3.forward);

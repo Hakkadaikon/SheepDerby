@@ -65,15 +65,16 @@ public sealed class SheepView : MonoBehaviour
             bones[i].localPosition = parents[i] < 0 ? rest[i] : rest[i] - rest[parents[i]];
         }
         // 毛の下の肌は、毛の色を薄くした桃色
-        Part("Body", catalog.body, catalog.skin, Color.Lerp(new Color(0.93f, 0.72f, 0.66f), Of(look.Wool), 0.22f));
+        var furry = catalog.wool != null; // 牧羊犬は毛の層を持たず、体の色がそのまま見える
+        Part("Body", catalog.body, catalog.skin, furry ? Color.Lerp(new Color(0.93f, 0.72f, 0.66f), Of(look.Wool), 0.22f) : Of(look.Wool));
         Part("Face", catalog.face, catalog.skin, Of(look.Face));
         Part("Hooves", catalog.hooves, catalog.dark, new Color(0.10f, 0.085f, 0.075f));
         Part("Eyes", catalog.eyes, catalog.eye, Color.white);
         Part("Tongue", catalog.tongue, catalog.skin, new Color(0.80f, 0.38f, 0.40f));
         cloth = Part("Cloth", catalog.cloth, catalog.clothMaterial, Of(look.Cloth));
-        Part("Bell", catalog.bell, catalog.bellMaterial, catalog.bellMaterial.GetColor(BaseColor));
+        if (furry) Part("Bell", catalog.bell, catalog.bellMaterial, catalog.bellMaterial.GetColor(BaseColor));
         if (look.Horns) Part("Horns", catalog.horns, catalog.horn, Color.white);
-        wool = Part("Wool", catalog.wool, catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
+        if (furry) wool = Part("Wool", catalog.wool, catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
         Apply(new() { Wool = 1 }, 0);
     }
 
@@ -141,6 +142,7 @@ public sealed class SheepView : MonoBehaviour
 
         // 毛。速いほど後ろへなびく
         wind = Mathf.Lerp(wind, Mathf.Clamp(p.Speed / 24, 0, 1.4f), 1 - Mathf.Exp(-4 * dt));
+        if (wool == null) return;
         wool.SetFloat(Length, p.Wool);
         wool.SetFloat(Golden, p.Golden);
         wool.SetFloat(Wind, wind);
