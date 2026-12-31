@@ -83,7 +83,7 @@ public sealed class Voices : MonoBehaviour
 
     void Say(Cue cue)
     {
-        var now = Time.unscaledTime;
+        var now = FrameClock.Now;
         if (bank.Pick((cue.Who < 0 ? "an" : "c" + cue.Who) + "-" + cue.Scene) is not { } clip) return;
         if (cue.Racer < 0)
         {
@@ -111,11 +111,11 @@ public sealed class Voices : MonoBehaviour
             RaceEventKind.Jump or RaceEventKind.Ram or RaceEventKind.Bump => "sh-cry",
             _ => null,
         };
-        if (scene is null || Time.unscaledTime < cryAt || bank.Pick(scene) is not { } clip) return;
+        if (scene is null || FrameClock.Now < cryAt || bank.Pick(scene) is not { } clip) return;
         cry.transform.position = e.Position.ToUnity();
         cry.pitch = Random.Range(0.92f, 1.12f);
         cry.PlayOneShot(clip.Clip);
-        cryAt = Time.unscaledTime + 1.8f;
+        cryAt = FrameClock.Now + 1.8f;
     }
 
     static Vector3 Ear => Camera.main is { } c && c != null ? c.transform.position : default;
@@ -134,7 +134,7 @@ public sealed class Voices : MonoBehaviour
     {
         if (narrator == null || narrator.isPlaying || waiting.Count == 0 || flow.Screen.Value is AppScreen.Pause) return;
         var (clip, until) = waiting.Dequeue();
-        if (Time.unscaledTime > until) return;
+        if (FrameClock.Now > until) return;
         narrator.clip = clip.Clip;
         narrator.Play();
         Said++;

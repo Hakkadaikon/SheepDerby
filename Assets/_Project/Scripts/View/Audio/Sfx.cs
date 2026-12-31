@@ -121,15 +121,15 @@ public sealed class Sfx : MonoBehaviour
     /// <summary>風と、横滑りの音。毎フレーム呼ぶ。呼ばれなくなったら消える。</summary>
     public void Wind(float speed, int drift)
     {
-        (windTo, skidTo, windAt) = (speed * speed * 0.55f, drift >= 0 ? 0.34f : 0, Time.unscaledTime);
+        (windTo, skidTo, windAt) = (speed * speed * 0.55f, drift >= 0 ? 0.34f : 0, FrameClock.Now);
         if (drift >= 0) skidPitch = 0.72f + drift * 0.16f;
     }
 
     void LateUpdate()
     {
         if (wind == null) return;
-        if (Time.unscaledTime - windAt > 0.2f) (windTo, skidTo) = (0, 0);
-        var dt = Time.unscaledDeltaTime;
+        if (FrameClock.Now - windAt > 0.2f) (windTo, skidTo) = (0, 0);
+        var dt = FrameClock.Delta;
         wind.volume = Mathf.MoveTowards(wind.volume, windTo, dt * 1.2f);
         wind.pitch = 0.7f + wind.volume;
         skid.volume = Mathf.MoveTowards(skid.volume, skidTo, dt * 4);
@@ -139,7 +139,7 @@ public sealed class Sfx : MonoBehaviour
     void Play(AudioClip clip, Vector3 position, float volume, Priority priority, float pitch = 1, float vary = 0.06f)
     {
         if (clip == null || volume <= 0.01f) return;
-        var now = Time.unscaledTime;
+        var now = FrameClock.Now;
         Voice pick = null;
         foreach (var v in pool)
         {

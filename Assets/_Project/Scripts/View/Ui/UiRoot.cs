@@ -84,14 +84,14 @@ public sealed class UiRoot : MonoBehaviour
     void Update()
     {
         if (flow is null) return;
-        foreach (var x in screens) x.Tick(Time.unscaledDeltaTime);
+        foreach (var x in screens) x.Tick(FrameClock.Delta);
         events.sendNavigationEvents = Time.frameCount > changedFrame;
         if (events.currentSelectedGameObject != null || flow is { Screen.Value: AppScreen.Race, Panel.Value: AppPanel.None }) return;
         foreach (var x in screens)
             if (x.IsActive) { x.Select(); break; }
     }
 
-    void LateUpdate() => hud?.Tick(driver, Time.unscaledDeltaTime);
+    void LateUpdate() => hud?.Tick(driver, FrameClock.Delta);
 
     void OnApplicationFocus(bool focused)
     {

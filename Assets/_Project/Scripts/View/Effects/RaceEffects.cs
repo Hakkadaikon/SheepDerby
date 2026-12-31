@@ -269,7 +269,7 @@ public sealed class RaceEffects : MonoBehaviour
 
     /// <summary>一時停止中は止める。</summary>
     public bool Paused { get; set; }
-    void LateUpdate() { if (!Paused) Tick(Time.unscaledDeltaTime); }
+    void LateUpdate() { if (!Paused) Tick(FrameClock.Delta); }
     public void Clear() => count = 0;
 
     internal void Tick(float dt)

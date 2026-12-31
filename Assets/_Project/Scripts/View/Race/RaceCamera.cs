@@ -83,7 +83,7 @@ public sealed class RaceCamera : MonoBehaviour
 
         shake = Mathf.Max(0, shake - dt * 1.9f);
         var amount = shake * shake * 0.35f * settings.CameraShake.Value;
-        var now = Time.unscaledTime * 27;
+        var now = FrameClock.Now * 27;
         var jolt = new Vector3(Mathf.PerlinNoise(now, 1) - 0.5f, Mathf.PerlinNoise(now, 5) - 0.5f, 0) * (amount * 2);
         look = Mathf.Lerp(look, racer.DriftDir * 2.2f + racer.Steer * 0.8f, Ease(4));
         var facing = Quaternion.LookRotation(aim - eye);

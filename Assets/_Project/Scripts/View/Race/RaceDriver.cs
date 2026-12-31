@@ -75,7 +75,7 @@ public sealed class RaceDriver : MonoBehaviour
         if (flow.Session.Value is not { } next) return;
         if (next != session) Begin(next);
         if (!visible) return;
-        var dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        var dt = Mathf.Min(FrameClock.Delta, 0.1f);
         if (flow.IsRunning) Advance(dt);
         Show(flow.Screen.Value is AppScreen.Pause ? 0 : dt);
     }

@@ -183,7 +183,7 @@ public sealed class Hud
     public void Tick(RaceDriver driver, float dt)
     {
         if (!root.gameObject.activeSelf || race.Session is not { } session) return;
-        var now = Time.unscaledTime;
+        var now = FrameClock.Now;
         bannerAge += dt; rankAge += dt; itemAge += dt;
         banner.localScale = Vector3.one * (1 + Mathf.Pow(Mathf.Clamp01(1 - bannerAge / 0.18f), 2) * 0.9f);
         rank.rectTransform.localScale = Vector3.one * (1 + Mathf.Clamp01(1 - rankAge / 0.25f) * 0.28f);

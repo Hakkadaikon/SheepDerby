@@ -24,7 +24,7 @@ namespace SheepDerby.View;
 /// 起動引数 -capture フォルダ を付けたときだけ動く自己診断。
 /// 仮想のキーボードとゲームパッドで一通り遊び、スクリーンショットと result.txt を残して終了する。
 /// </summary>
-public sealed class CaptureDriver : MonoBehaviour
+public sealed partial class CaptureDriver : MonoBehaviour
 {
     /// <summary>診断しないときは null。</summary>
     public static string OutputDirectory { get; } = Argument("-capture") is { } folder ? Directory.CreateDirectory(folder).FullName : null;
@@ -141,6 +141,7 @@ public sealed class CaptureDriver : MonoBehaviour
             keyboard = InputSystem.AddDevice<Keyboard>();
             if (Mouse.current is { } mouse) InputSystem.DisableDevice(mouse); // 窓の上に置かれたマウスが、別の行を選ばないようにする
             await WaitAsync(1.2f, ct);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-video") >= 0) { await VideoAsync(ct); Application.Quit(); return; }
             await MenusAsync(ct);
             await DriveAsync(ct);
             await ItemsAsync(ct);
