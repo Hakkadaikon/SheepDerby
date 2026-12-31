@@ -272,6 +272,13 @@ public sealed class CaptureDriver : MonoBehaviour
         await WaitAsync(0.35f, ct);
         await ShotAsync("28-spin", ct);
         await WaitAsync(1, ct);
+        // 着地の砂埃が、前を隠さないか
+        r = ref Me;
+        (r.Air, r.VerticalSpeed) = (true, 9);
+        var lands = mine[(int)RaceEventKind.Land];
+        Check("着地する", await UntilAsync(() => mine[(int)RaceEventKind.Land] > lands, 3, ct));
+        await WaitAsync(0.3f, ct);
+        await ShotAsync("29-land", ct);
         var frame = 0;
         driver.Speed = 6;
         await UntilAsync(() => Me.Finished, 40, ct, () => { if (frame++ == 200) ScreenCapture.CaptureScreenshot(Path.Combine(OutputDirectory, "29-far.png")); });
