@@ -20,7 +20,7 @@ public sealed record Appearance(
     HairStyle Hair, Rgb HairColor,
     TopStyle Top, Rgb TopColor, Rgb PantsColor, Rgb ShoesColor,
     bool Apron = false, Rgb ApronColor = default, bool Sunglasses = false, string BackText = "",
-    bool Glasses = false, bool Mustache = false, bool Headband = false, Rgb HeadbandColor = default);
+    bool Glasses = false, bool Mustache = false, bool Headband = false, Rgb HeadbandColor = default, bool Necktie = false);
 
 /// <summary>羊の見た目。</summary>
 public sealed record SheepLook(string Name, Rgb Wool, Rgb Face, bool Horns, Rgb Cloth);
@@ -36,7 +36,7 @@ public static class Roster
     public static readonly Entry[] All =
     [
         new("営業部長", "接待で鍛えた足腰、とくと見よ",
-            new("部長", BodyType.Normal, 1.70f, 0xE0B08E, HairStyle.Barcode, 0x231E1B, TopStyle.LongCoat, 0x3A4152, 0x3A4152, 0x1C1614, Glasses: true),
+            new("部長", BodyType.Normal, 1.70f, 0xE0B08E, HairStyle.Barcode, 0x231E1B, TopStyle.LongCoat, 0x3A4152, 0x3A4152, 0x1C1614, Glasses: true, HeadbandColor: 0xB3202C, Necktie: true),
             new("ウール係長", 0xF1EBDD, 0x2B2523, true, 0x24407A)),
         new("牧場主", "この道三十年、羊のことなら任せろ",
             new("牧場主", BodyType.Heavy, 1.74f, 0xC98E68, HairStyle.Horseshoe, 0x6B625A, TopStyle.TShirt, 0xA8452F, 0x3C5273, 0x4A3322, Mustache: true),
