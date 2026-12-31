@@ -21,6 +21,8 @@ public struct Racer
     /// <summary>周回。スタートラインを越えるまで 0。</summary>
     public int Lap;
     public int Rank, FinishTick, LapTick, BestLap;
+    /// <summary>最後に誰かとぶつかった時刻。</summary>
+    public int BumpTick;
     public bool Air, InMud;
     public sbyte DriftDir;
     public int DriftCharge, DriftLevel;

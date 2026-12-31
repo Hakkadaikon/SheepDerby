@@ -88,7 +88,10 @@ public sealed partial class Simulation
         var push = MathF.Min(Rules.BumpPush, closing * 0.8f);
         a.Push -= n * (push * share);
         b.Push += n * (push * (1 - share));
-        if (closing > 2) Emit(RaceEventKind.Bump, i, (int)closing, k);
+        // 押し合いが続く間、毎フレーム音や火花を出さない
+        if (closing <= 2 || State.Tick - Math.Max(a.BumpTick, b.BumpTick) < 24) return;
+        a.BumpTick = b.BumpTick = State.Tick;
+        Emit(RaceEventKind.Bump, i, (int)closing, k);
     }
 
     static Vector3 Velocity(in Racer r) => new Vector3(MathF.Sin(r.Yaw), 0, MathF.Cos(r.Yaw)) * r.Speed;
