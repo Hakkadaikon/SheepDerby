@@ -12,9 +12,9 @@ public static class Preview
         cam.transform.position = from;
         cam.transform.LookAt(to);
         cam.fieldOfView = fov;
-        cam.nearClipPlane = 0.05f;
-        cam.farClipPlane = 120;
-        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.nearClipPlane = 0.15f;
+        cam.farClipPlane = 900;
+        cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.6f, 0.65f, 0.7f);
         UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
         var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
