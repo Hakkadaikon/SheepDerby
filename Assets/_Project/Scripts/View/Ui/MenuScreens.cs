@@ -20,7 +20,7 @@ public abstract class SideScreen : MenuScreen
         Enter(UiKit.Slab(Root, "Edge", new(0, 0.5f), new(-600, 0), new(width + 570, 1500), UiKit.Yellow), new(-500, 0));
         Enter(UiKit.Slab(Root, "Side", new(0, 0.5f), new(-600, 0), new(width + 532, 1500), UiKit.Ink), new(-700, 0));
         Enter(UiKit.Slab(Root, "Line", new(0, 0.5f), new(width, 0), new(8, 1500), Color.white), new(-300, 0));
-        Emblem(Root, new(0, 0), new(250, 210), 820, UiKit.Hex(0x1A2E26));
+        Emblem(Root, new(0, 0), new(width * 0.27f, 200), width * 0.80f, UiKit.Hex(0x1A2E26));
     }
 
     /// <summary>深緑の面より奥。大きな絵を置く。</summary>
@@ -46,7 +46,7 @@ public sealed class TitleScreen : SideScreen
     public TitleScreen(Transform parent, UiArt art, AppFlowViewModel flow, Action<UiSound> sound) : base(parent, "Title", art.title, new(0.94f, 0.94f, 0.94f), 930, sound)
     {
         // 牧場の写真の上を走る3組
-        var hero = UiArt.Put(Stage, art.hero, new(1, 0), new(60, -20), new(1320, 950));
+        var hero = UiArt.Put(Stage, art.hero, new(1, 0), new(40, 40), new(1230, 886));
         Enter(hero.rectTransform, new(700, 0), 0.05f);
         var band = UiKit.Rect(Stage, "Band", new(1, 0), new(-50, 40), new(1000, 260)).Tilt(5);
         caption = UiKit.Text(band, "", new(1, 0), new(0, 0), new(1000, 230), 190, Color.white, TextAlignmentOptions.BottomRight).With(Fonts.Latin).Outlined(0.16f);
@@ -92,7 +92,7 @@ public sealed class RiderScreen : SideScreen
     {
         (this.art, this.balance, this.cues) = (art, balance, cues);
         Heading("乗り手を選ぶ", "Riders");
-        portrait = UiArt.Put(Stage, art.riders[0], new(1, 0), new(-20, 130), new(930, 930));
+        portrait = UiArt.Put(Stage, art.riders[0], new(1, 0), new(-20, 190), new(870, 870));
         Enter(portrait.rectTransform, new(500, 0));
 
         var card = Enter(UiKit.Rect(Stage, "Card", new(1, 0), new(-40, 36), new(1080, 250)), new(700, 0), 0.05f);
@@ -112,7 +112,7 @@ public sealed class RiderScreen : SideScreen
         for (var i = 0; i < Roster.All.Length; i++)
         {
             var (who, entry) = (i, Roster.All[i]);
-            var row = Item(Root, entry.Rider.Name, new(196, -232 - i * 84), new(500, 76), 34, "決定で決まり。Esc / B でもどります", () => Run(flow.BackCommand), () => flow.PickRiderCommand.Execute(who));
+            var row = Item(Root, entry.Rider.Name, new(170, -232 - i * 84), new(470, 76), 34, "決定で決まり。Esc / B でもどります", () => Run(flow.BackCommand), () => flow.PickRiderCommand.Execute(who));
             UiArt.Put(row.transform, art.faces[i], new(1, 0.5f), new(-16, 0), new(76, 76));
         }
         MenuItem.Chain(Items);
@@ -131,7 +131,7 @@ public sealed class RiderScreen : SideScreen
         shown = i;
         var (entry, row) = (Roster.All[i], balance.Balance.Rider(i));
         portrait.texture = art.riders[i];
-        (title.text, name.text, words.text, beast.text) = (entry.Title, entry.Rider.Name == entry.Title ? entry.Rider.Name : entry.Rider.Name, "「" + entry.Catch + "」", "羊：" + entry.Sheep.Name);
+        (title.text, name.text, words.text, beast.text) = (entry.Rider.Name == entry.Title ? "" : entry.Title, entry.Rider.Name, "「" + entry.Catch + "」", "羊：" + entry.Sheep.Name);
         // 差が分かるよう、いちばん低い値を短く、高い値を長く見せる
         for (var k = 0; k < 4; k++)
         {
@@ -170,10 +170,10 @@ public sealed class CourseScreen : SideScreen
         for (var i = 0; i < CourseCatalog.All.Length; i++)
         {
             var id = i;
-            Item(Root, CourseCatalog.All[i].Name, new(190, -240 - i * 96), new(510, 84), 38, "決定でレースを始めます", () => Run(flow.BackCommand), () => flow.PickCourseCommand.Execute(id));
+            Item(Root, CourseCatalog.All[i].Name, new(170, -240 - i * 96), new(490, 84), 38, "決定でレースを始めます", () => Run(flow.BackCommand), () => flow.PickCourseCommand.Execute(id));
         }
         void Row(string label, string help, SettingProperty<int> x, Func<string> read) =>
-            Item(Root, label, new(190, -568 - (Items.Count - 3) * 78), new(510, 68), 30, help, () => Run(flow.BackCommand), null, d => x.Set(x.Value + d), read);
+            Item(Root, label, new(170, -568 - (Items.Count - 3) * 78), new(490, 68), 30, help, () => Run(flow.BackCommand), null, d => x.Set(x.Value + d), read);
         Row("相手の強さ", "3 でほどよく、5 は手ごわい相手です", settings.CpuLevel, () => new string('★', settings.CpuLevel.Value));
         Row("頭数", "自分を含めた数です", settings.Racers, () => $"{settings.Racers.Value}頭");
         Row("周回数", "タイムアタックは、いつも3周です", settings.Laps, () => $"{settings.Laps.Value}周");

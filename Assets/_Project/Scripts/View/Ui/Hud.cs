@@ -76,9 +76,9 @@ public sealed class Hud
         standings = UiKit.Rect(root, "Standings", new(0, 1), new(40, -36), new(280, 520));
         for (var i = 0; i < rows.Length; i++)
         {
-            var row = UiKit.Slab(standings, "Row", new(0, 1), new(-i * 60 * UiKit.Lean + 60, -i * 60), new(214, 54), UiKit.Shade);
+            var row = UiKit.Slab(standings, "Row", new(0, 1), new(-i * 60 * UiKit.Lean + 60, -i * 60), new(250, 54), UiKit.Shade);
             UiKit.Text(row, (i + 1).ToString(), new(0, 0.5f), new(12, 0), new(30, 50), 36, Color.white, TextAlignmentOptions.Center).With(Fonts.Latin);
-            rows[i] = (row, row.GetComponent<Shape>(), UiArt.Put(row, art.faces[0], new(0, 0.5f), new(44, 0), new(52, 52)), UiKit.Text(row, "", new(0, 0.5f), new(104, 0), new(110, 50), 20, Color.white));
+            rows[i] = (row, row.GetComponent<Shape>(), UiArt.Put(row, art.faces[0], new(0, 0.5f), new(44, 0), new(52, 52)), UiKit.Text(row, "", new(0, 0.5f), new(102, 0), new(134, 50), 20, Color.white));
             rows[i].Name.enableAutoSizing = true;
             (rows[i].Name.fontSizeMin, rows[i].Name.fontSizeMax) = (12, 21);
         }

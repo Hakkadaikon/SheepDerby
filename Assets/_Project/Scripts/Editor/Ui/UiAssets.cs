@@ -29,7 +29,7 @@ public static class UiAssets
         for (var i = 0; i < Roster.All.Length; i++) (art.riders[i], art.faces[i]) = (Studio.Rider(i), Studio.Face(i));
         art.courses = new Texture2D[CourseCatalog.All.Length];
         for (var i = 0; i < art.courses.Length; i++) art.courses[i] = Studio.Course(i);
-        (art.hero, art.title, art.menu) = (Studio.Hero, Photo("IMG_5250", new(0, 0.10f, 0.86f, 0.90f)), Photo("IMG_5247", new(0, 0, 1, 1)));
+        (art.hero, art.title, art.menu) = (Studio.Hero, Photo("IMG_5250", new(0, 0.10f, 0.86f, 0.90f)), Photo("IMG_5247", new(0, 0.36f, 1, 0.64f)));
         ui.art = AssetUtil.Save(art, "UiArt.asset");
         var outlined = new Material(Shader.Find("TextMeshPro/Mobile/Distance Field"));
         outlined.EnableKeyword("OUTLINE_ON");
