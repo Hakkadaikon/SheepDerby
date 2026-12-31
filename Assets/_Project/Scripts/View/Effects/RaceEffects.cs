@@ -177,7 +177,7 @@ public sealed class RaceEffects : MonoBehaviour
         var color = golden ? Yellow : Orange;
         Add(new() { Shape = Shape.Streak, Position = at + side, Velocity = velocity * 0.35f, Size = 0.03f, Life = 0.24f, From = color, To = Fade(color), Drag = 2, Heat = -1.3f });
         if (golden) { if (Random.value < 0.5f) Add(new() { Shape = Shape.Streak, Position = at + side, Velocity = Vector3.up * 1.6f, Size = 0.022f, Life = 0.5f, From = Yellow, To = Fade(White), Heat = -1.6f }); }
-        else Sprite(AnyFire, at + side * 0.5f - velocity.normalized * 0.7f, velocity * 0.45f + Vector3.up * 0.5f, Random.Range(0.14f, 0.24f), 0.7f, Random.Range(0.14f, 0.26f), White, White, heat: 1, gone: 1);
+        else Sprite(AnyFire, at + side * 0.4f - velocity.normalized * 0.75f - Vector3.up * 0.35f, velocity * 0.82f + Vector3.up * 0.4f, Random.Range(0.07f, 0.14f), 0.5f, Random.Range(0.12f, 0.2f), White, White, heat: 1, gone: 1);
     }
 
     /// <summary>転がる干し草の通ったあと。</summary>
