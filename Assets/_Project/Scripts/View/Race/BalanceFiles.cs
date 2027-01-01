@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SheepDerby.View;
 
-/// <summary>StreamingAssets/Balance の調整表。exe の隣で書き換えられる。</summary>
+/// <summary>StreamingAssets/Balance の調整表。exe の隣で書き換えられる。ブラウザ版ではゲームの中に入れてある。</summary>
 public sealed class BalanceFiles : IBalanceSource
 {
     public BalanceSet Balance { get; private set; } = Read();
@@ -15,7 +15,7 @@ public sealed class BalanceFiles : IBalanceSource
 
     static BalanceSet Read()
     {
-        static string Text(string name) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Balance", name + ".csv"));
+        static string Text(string name) => Web.Is ? Web.Load<TextAsset>(name).text : File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Balance", name + ".csv"));
         return new(Text("riders"), Text("items"), Text("cpu"), Text("rules"));
     }
 }

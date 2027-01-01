@@ -26,7 +26,7 @@ public sealed class GameLifetimeScope : LifetimeScope
         {
             x.SetMinimumLevel(LogLevel.Information);
             x.AddZLoggerUnityDebug();
-            x.AddZLoggerFile(Path.Combine(dataDir, "game.log"));
+            if (!Web.Is) x.AddZLoggerFile(Path.Combine(dataDir, "game.log"));
         });
         builder.Register<ILoggerFactory>(_ => factory, Lifetime.Singleton);
         builder.Register(typeof(Logger<>), Lifetime.Singleton).As(typeof(ILogger<>));
@@ -35,7 +35,8 @@ public sealed class GameLifetimeScope : LifetimeScope
         builder.RegisterMessageBroker<RaceEvent>(builder.RegisterMessagePipe());
 
         // Model
-        builder.Register<ISettingsStore>(r => new SettingsStore(dataDir, r.Resolve<ILogger<SettingsStore>>()), Lifetime.Singleton);
+        if (Web.Is) builder.Register<WebSettingsStore>(Lifetime.Singleton).As<ISettingsStore>();
+        else builder.Register<ISettingsStore>(r => new SettingsStore(dataDir, r.Resolve<ILogger<SettingsStore>>()), Lifetime.Singleton);
         builder.Register<BalanceFiles>(Lifetime.Singleton).As<IBalanceSource>().AsSelf();
 
         // ViewModel

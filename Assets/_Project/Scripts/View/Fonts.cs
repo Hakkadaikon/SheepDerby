@@ -9,6 +9,7 @@ namespace SheepDerby.View;
 
 /// <summary>
 /// 画面と看板の文字に使うフォント。Windows に入っているフォントから TMP のフォントを実行時に作り、漢字も必要な分だけ描く。
+/// ブラウザ版は Windows のフォントを読めないので、再配布できるものを入れてある。
 /// </summary>
 [DefaultExecutionOrder(-1000)]
 public sealed class Fonts : MonoBehaviour
@@ -27,8 +28,22 @@ public sealed class Fonts : MonoBehaviour
         foreach (var text in FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include)) text.font = Main;
     }
 
+    /// <summary>ブラウザ版に入れたフォント。</summary>
+    static TMP_FontAsset Bundled(string name, int size, int padding)
+    {
+        var asset = TMP_FontAsset.CreateFontAsset(Web.Load<Font>(name), size, padding, GlyphRenderMode.SDFAA, 2048, 2048);
+        asset.name = name;
+        return asset;
+    }
+
     static TMP_FontAsset Narrow()
     {
+        if (Web.Is)
+        {
+            var bebas = Bundled("BebasNeue-Regular", 90, 9);
+            bebas.fallbackFontAssetTable = [Main];
+            return bebas;
+        }
         var asset = Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "bahnschrift.ttf"), NarrowFace, 90, 9, GlyphRenderMode.SDFAA);
         if (asset == null) return Main;
         asset.fallbackFontAssetTable = [Main];
@@ -37,6 +52,7 @@ public sealed class Fonts : MonoBehaviour
 
     static TMP_FontAsset Installed()
     {
+        if (Web.Is) return Bundled("NotoSansJP-Bold", 52, 6);
         var folder = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
         // (ファイル, TTC 内の番号)。先頭から見つかったものを主フォント、残りを代替にする
         (string, int)[] candidates = [("YuGothB.ttc", 1), ("meiryob.ttc", 0), ("BIZ-UDGothicB.ttc", 0), ("segoeuib.ttf", 0), ("msyhbd.ttc", 0), ("malgunbd.ttf", 0), ("seguisym.ttf", 0), ("msgothic.ttc", 0)];

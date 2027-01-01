@@ -63,6 +63,7 @@ public sealed class TitleScreen : SideScreen
             ("設定", Icon.Gear, "相手の強さ、周回数、音の大きさなど", () => flow.OpenCommand.Execute(AppPanel.Settings)),
             ("終わる", Icon.Exit, "ゲームを閉じます", () => Run(flow.QuitCommand)),
         ];
+        if (Web.Is) rows = rows[..^1]; // ブラウザではタブを閉じれば終わる
         for (var i = 0; i < rows.Length; i++) Tab(i, rows[i].Item1, rows[i].Item2, rows[i].Item3, null, rows[i].Item4);
         MenuItem.Chain(Items);
     }

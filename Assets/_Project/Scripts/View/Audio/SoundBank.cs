@@ -12,6 +12,8 @@ sealed class SoundBank
 {
     /// <summary>素材の置き場所（Resources の中）。再配布できないので Git には入れない。</summary>
     const string Folder = "Sfx/";
+    /// <summary>ブラウザは圧縮した音の中身を読めないので、ビルドのときに波形にしたものを入れておく。</summary>
+    const string Waves = "Web/Sfx/";
     const float Loudness = 0.3f, Peak = 0.95f;
 
     readonly List<string> missing = [];
@@ -22,6 +24,7 @@ sealed class SoundBank
     /// <summary>その素材が置いてあるか。</summary>
     public bool Has(string name)
     {
+        if (Web.Is) return Resources.Load<TextAsset>(Waves + name) != null;
         var clip = Resources.Load<AudioClip>(Folder + name);
         return clip != null;
     }
@@ -78,10 +81,18 @@ sealed class SoundBank
 
     (float[] Data, int Rate)? Read(string name)
     {
-        var source = Resources.Load<AudioClip>(Folder + name);
-        if (source == null) { if (!missing.Contains(name)) missing.Add(name); return null; }
+        if (!Has(name)) { if (!missing.Contains(name)) missing.Add(name); return null; }
+        if (Web.Is) return Unpack(Resources.Load<TextAsset>(Waves + name).bytes);
+        var wave = Decode(Resources.Load<AudioClip>(Folder + name));
+        if (wave is null) missing.Add(name);
+        return wave;
+    }
+
+    /// <summary>素材の波形を、1つの音にまとめて取り出す。</summary>
+    static (float[] Data, int Rate)? Decode(AudioClip source)
+    {
         var all = new float[source.samples * source.channels];
-        if (!source.GetData(all, 0)) { missing.Add(name); return null; }
+        if (!source.GetData(all, 0)) return null;
         var (channels, rate) = (source.channels, source.frequency);
         var mono = all;
         if (channels > 1)
@@ -91,6 +102,23 @@ sealed class SoundBank
         }
         Resources.UnloadAsset(source);
         return (mono, rate);
+    }
+
+    /// <summary>先頭の4バイトが1秒の数、残りが16ビットの波形。</summary>
+    internal static byte[] Pack(AudioClip source)
+    {
+        if (Decode(source) is not var (data, rate)) return null;
+        var bytes = new byte[4 + data.Length * 2];
+        BitConverter.TryWriteBytes(bytes, rate);
+        for (var i = 0; i < data.Length; i++) BitConverter.TryWriteBytes(bytes.AsSpan(4 + i * 2), (short)(Mathf.Clamp(data[i], -1, 1) * short.MaxValue));
+        return bytes;
+    }
+
+    static (float[] Data, int Rate) Unpack(byte[] bytes)
+    {
+        var data = new float[(bytes.Length - 4) / 2];
+        for (var i = 0; i < data.Length; i++) data[i] = BitConverter.ToInt16(bytes, 4 + i * 2) / (float)short.MaxValue;
+        return (data, BitConverter.ToInt32(bytes, 0));
     }
 
     /// <summary>いちばん大きい 50ms の大きさをそろえる。割れるほどは上げない。</summary>
