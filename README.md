@@ -82,7 +82,10 @@ Model と ViewModel のテストを Unity なしで動かします。Unity を�
 | `… -Step scene` | モデルとシーンを作り直す |
 | `… -Step build` | 配布版（IL2CPP）を `Build/SheepDerby` に作る |
 | `… -Step build-mono` | 早く作れる確認用を `Build/SheepDerby-Mono` に作る |
+| `… -Step build-web` | ブラウザ版を `Build/SheepDerby-Web` に作る。`python Tools/web_serve.py` で、手元のブラウザで試せる |
 | `… -Step check` | ビルドした exe を自動で操作し、画像と合否を `TestResults/check` に出す |
+
+ブラウザ版は、Windows のフォントの代わりに `WebSource/Fonts` のフォントを使います。画面に新しい漢字を足したら `python Tools/web_font.py` で作り直してください。
 
 ## アーキテクチャ（MVVM）
 

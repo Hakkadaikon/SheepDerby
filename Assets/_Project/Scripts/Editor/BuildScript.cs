@@ -62,6 +62,56 @@ public static class BuildScript
         foreach (var file in Directory.GetFiles("Licenses")) File.Copy(file, Path.Combine(output, "Licenses", Path.GetFileName(file)), true);
     }
 
+    /// <summary>
+    /// ブラウザ版。GitHub Pages に置ける形で Build/SheepDerby-Web に出す。
+    /// 調整表とフォントは Resources/Web に写して中に入れ、終わったら消すので、Windows 版には混ざらない。
+    /// </summary>
+    [MenuItem("Tools/おっさん羊ダービー/ブラウザ版をビルド")]
+    public static void BuildWeb()
+    {
+        const string resources = "Assets/_Project/Resources", bundled = resources + "/Web";
+        var output = Path.GetFullPath($"Build/{ProjectSetup.ExeName}-Web");
+        if (!SceneBuilder.IsBuilt) SceneBuilder.Build();
+        ProjectSetup.Apply();
+        ProjectSetup.ApplyWeb();
+        var (size, root) = (EditorUserBuildSettings.overrideMaxTextureSize, Path.GetFullPath("."));
+        BuildReport report;
+        try
+        {
+            Directory.CreateDirectory(bundled);
+            foreach (var file in Directory.GetFiles("WebSource/Fonts", "*.ttf")) File.Copy(file, Path.Combine(bundled, Path.GetFileName(file)), true);
+            foreach (var file in Directory.GetFiles("Assets/StreamingAssets/Balance", "*.csv")) File.Copy(file, Path.Combine(bundled, Path.GetFileName(file)), true);
+            Directory.CreateDirectory(bundled + "/Sfx");
+            foreach (var clip in Resources.LoadAll<AudioClip>("Sfx"))
+            {
+                // Pack は素材をメモリーから外すので、名前は先に控える
+                var name = clip.name;
+                File.WriteAllBytes($"{bundled}/Sfx/{name}.bytes", View.SoundBank.Pack(clip) ?? throw new BuildFailedException($"効果音を読めません: {name}"));
+            }
+            EditorUserBuildSettings.overrideMaxTextureSize = WebTextureSize;
+            AssetDatabase.Refresh();
+            PlayerSettings.SetAdditionalCompilerArguments(NamedBuildTarget.WebGL, [$"-pathmap:\"{root}\"=SheepDerby"]);
+            report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = [SceneBuilder.ScenePath], locationPathName = output, target = BuildTarget.WebGL });
+        }
+        finally
+        {
+            AssetDatabase.DeleteAsset(bundled);
+            EditorUserBuildSettings.overrideMaxTextureSize = size;
+            PlayerSettings.SetAdditionalCompilerArguments(NamedBuildTarget.WebGL, []);
+            ProjectSetup.Apply(); // Windows 版の設定に戻しておく
+        }
+        Debug.Log($"[SD] build {report.summary.result} Web {report.summary.totalSize / 1024 / 1024}MB {report.summary.totalTime.TotalSeconds:F0}s errors={report.summary.totalErrors}");
+        if (report.summary.result is not BuildResult.Succeeded) throw new BuildFailedException("ブラウザ版のビルドに失敗しました");
+        CheckPrivate(output, root);
+        foreach (var file in Directory.GetFiles(Path.Combine(output, "Build"))) Debug.Log($"[SD] {Path.GetFileName(file)} {new FileInfo(file).Length / 1024}KB");
+        File.Copy("THIRD-PARTY-NOTICES.txt", Path.Combine(output, "THIRD-PARTY-NOTICES.txt"), true);
+        Directory.CreateDirectory(Path.Combine(output, "Licenses"));
+        foreach (var file in Directory.GetFiles("Licenses")) File.Copy(file, Path.Combine(output, "Licenses", Path.GetFileName(file)), true);
+    }
+
+    /// <summary>ブラウザ版の絵の最大の大きさ。読み込む量を減らす。</summary>
+    const int WebTextureSize = 1024;
+
     /// <summary>作った PC のフォルダ名が残っていたら、配布できないので失敗させる。</summary>
     static void CheckPrivate(string output, string root)
     {

@@ -34,6 +34,21 @@ public static class ProjectSetup
         AssetDatabase.SaveAssets();
     }
 
+    /// <summary>ブラウザ版の設定。GitHub Pages は圧縮の種類を伝えるヘッダーを付けられないので、展開の処理をページ側に入れる。</summary>
+    public static void ApplyWeb()
+    {
+        PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.WebGL, ApiCompatibilityLevel.NET_Standard);
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+        PlayerSettings.SetAdditionalIl2CppArgs(""); // Windows 用のリンカーの指定を外す
+        PlayerSettings.WebGL.template = "PROJECT:SheepDerby";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.WebGL.dataCaching = true;
+        PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+        AssetDatabase.SaveAssets();
+    }
+
     /// <summary>フォントは実行時に作るので、シーンから参照されない TMP のシェーダーを明示的に含める。</summary>
     static void IncludeShaders(params string[] names)
     {

@@ -35,3 +35,7 @@
 /Assets/_Project/Scenes.meta
 /Assets/_Project/Textures/*.jpg
 /Assets/Plugins/Generators/*.dll
+
+# Web ビルドのときに Unity が書き出す一時ファイル
+/Data/
+/.claude/launch.json

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{{ PRODUCT_NAME }}}</title>
+<meta name="description" content="中年男性が羊にまたがり、牧場を爆走する3Dレーシングゲーム">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1419; color: #eaf6fb; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { display: block; outline: none; background: #0b1419; }
+  #cover { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: #0b1419; }
+  h1 { margin: 0; font-size: clamp(28px, 5vw, 52px); letter-spacing: .04em; }
+  #track { width: min(420px, 80vw); height: 8px; border: 1px solid #4fd8f0; border-radius: 6px; overflow: hidden; }
+  #bar { width: 0; height: 100%; background: #4fd8f0; }
+  p { margin: 0; line-height: 1.8; color: #b4cbd4; }
+  #error { color: #ffb4a0; white-space: pre-wrap; }
+  button { font: inherit; color: #0b1419; background: #4fd8f0; border: 0; border-radius: 6px; padding: 12px 28px; cursor: pointer; }
+  a { color: #4fd8f0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas></div>
+<div id="cover">
+  <h1>{{{ PRODUCT_NAME }}}</h1>
+  <div id="track"><div id="bar"></div></div>
+  <p id="status">読み込んでいます… 0%</p>
+  <p>PC のブラウザとキーボード（またはゲームパッド）で遊べます。音が出ます。<br>
+  軽く動かしたいときは <a href="https://github.com/Hakkadaikon/SheepDerby/releases">Windows 版</a>をどうぞ。</p>
+  <p id="error"></p>
+</div>
+<script>
+  const $ = id => document.getElementById(id), canvas = $("unity-canvas");
+  // 画面は 16:9 のまま、窓に収まる大きさにする
+  function fit() {
+    const width = Math.min(innerWidth, innerHeight * 16 / 9);
+    canvas.style.width = width + "px";
+    canvas.style.height = width * 9 / 16 + "px";
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  const config = {
+    dataUrl: "Build/{{{ DATA_FILENAME }}}",
+    frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+    codeUrl: "Build/{{{ CODE_FILENAME }}}",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    devicePixelRatio: Math.min(devicePixelRatio, 1.5),
+    showBanner: (message, type) => { if (type === "error") $("error").textContent = message; else console.warn(message); },
+  };
+
+  function load() {
+    const script = document.createElement("script");
+    script.src = "Build/{{{ LOADER_FILENAME }}}";
+    script.onload = () => createUnityInstance(canvas, config, rate => {
+      $("bar").style.width = rate * 100 + "%";
+      $("status").textContent = `読み込んでいます… ${Math.round(rate * 100)}%`;
+    }).then(game => {
+      window.game = game;
+      $("cover").remove();
+      canvas.focus();
+    }).catch(e => { $("status").textContent = "始められませんでした"; $("error").textContent = String(e); });
+    script.onerror = () => { $("status").textContent = "読み込めませんでした。時間をおいて開き直してください"; };
+    document.body.append(script);
+  }
+
+  // 携帯電話では、大きなデータを勝手に読み込まない
+  if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    $("status").textContent = "携帯電話とタブレットには対応していません。PC で開いてください。";
+    $("track").remove();
+  } else load();
+</script>
+</body>
+</html>

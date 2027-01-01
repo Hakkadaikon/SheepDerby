@@ -1,7 +1,7 @@
 ﻿# テストとビルドをまとめて実行する。Unity Hub を起動してから使うこと（ライセンス取得のため）。
-#   powershell -ExecutionPolicy Bypass -File Tools\unity-ci.ps1 -Step test|scene|build|build-mono|check
+#   powershell -ExecutionPolicy Bypass -File Tools\unity-ci.ps1 -Step test|scene|build|build-mono|build-web|check
 #   build: 配布版 (IL2CPP)。check: ビルドした exe を自動で操作し、画像と合否を TestResults\check に出す
-param([ValidateSet('test', 'scene', 'build', 'build-mono', 'check')][string]$Step = 'test', [string]$Exe)
+param([ValidateSet('test', 'scene', 'build', 'build-mono', 'build-web', 'check')][string]$Step = 'test', [string]$Exe)
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $results = "$root\TestResults"
 New-Item -ItemType Directory -Force "$root\Logs", $results | Out-Null
@@ -35,11 +35,13 @@ if (-not (Get-Process 'Unity Hub' -ErrorAction SilentlyContinue)) {
 }
 $log = "$root\Logs\$Step.log"
 $a = @('-batchmode', '-projectPath', "`"$root`"", '-logFile', "`"$log`"")
+$a += @('-buildTarget', $(if ($Step -eq 'build-web') { 'WebGL' } else { 'Win64' }))
 switch ($Step) {
   'test'       { $a += @('-runTests', '-testPlatform', 'EditMode', '-testResults', "`"$results\editmode.xml`"") }
   'scene'      { $a += @('-quit', '-executeMethod', 'SheepDerby.Editor.SceneBuilder.Build') }
   'build'      { $a += @('-quit', '-executeMethod', 'SheepDerby.Editor.BuildScript.BuildIl2Cpp') }
   'build-mono' { $a += @('-quit', '-executeMethod', 'SheepDerby.Editor.BuildScript.BuildMono') }
+  'build-web'  { $a += @('-quit', '-executeMethod', 'SheepDerby.Editor.BuildScript.BuildWeb') }
 }
 if ($Step -eq 'test' -and (Test-Path "$results\editmode.xml")) { Remove-Item "$results\editmode.xml" }
 $p = Start-Process $unity -PassThru -Wait -ArgumentList $a
