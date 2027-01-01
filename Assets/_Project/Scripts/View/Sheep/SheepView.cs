@@ -45,17 +45,18 @@ public sealed class SheepView : MonoBehaviour
     public bool Stepped { get; private set; }
     public Transform Head => bones[(int)SheepBone.Head];
 
-    public static SheepView Create(SheepCatalog catalog, SheepLook look, Transform parent)
+    /// <param name="crowd">走者ではない羊。スマホでは、より簡単な形で描く</param>
+    public static SheepView Create(SheepCatalog catalog, SheepLook look, Transform parent, bool crowd = false)
     {
         var view = new GameObject(look.Name).AddComponent<SheepView>();
         view.transform.SetParent(parent, false);
-        view.Build(catalog, look);
+        view.Build(catalog, look, crowd);
         return view;
     }
 
     static Color Of(Rgb c) => new Color32(c.R, c.G, c.B, 255);
 
-    void Build(SheepCatalog catalog, SheepLook look)
+    void Build(SheepCatalog catalog, SheepLook look, bool crowd)
     {
         (rest, parents, seed) = (catalog.boneHeads, catalog.boneParents, look.Name.Length * 1.7f + look.Wool.R * 0.1f);
         for (var i = 0; i < bones.Length; i++)
@@ -74,7 +75,10 @@ public sealed class SheepView : MonoBehaviour
         cloth = Part("Cloth", catalog.cloth, catalog.clothMaterial, Of(look.Cloth));
         if (furry) Part("Bell", catalog.bell, catalog.bellMaterial, catalog.bellMaterial.GetColor(BaseColor));
         if (look.Horns) Part("Horns", catalog.horns, catalog.horn, Color.white);
-        if (furry) wool = Part("Wool", catalog.wool, catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
+        if (furry) wool = Part("Wool", Web.Phone ? ThinWool.Of(catalog.wool, SheepShape.WoolLayers, crowd) : catalog.wool, catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
+        if (Web.Phone) // 影は走者の体だけで落とす
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (crowd || r.name is not ("Body" or "Face")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Apply(new() { Wool = 1 }, 0);
     }
 

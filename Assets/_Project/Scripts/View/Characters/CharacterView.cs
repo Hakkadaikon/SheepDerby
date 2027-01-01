@@ -66,6 +66,7 @@ public sealed class CharacterView : MonoBehaviour
             // どんな姿勢でも入る大きさにして、毎フレームの計算を省く
             renderer.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.8f);
             renderer.gameObject.layer = gameObject.layer;
+            if (Web.Phone && part.name is not ("Skin" or "Clothes")) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (part.mesh.GetBlendShapeIndex("Jaw") is >= 0 and var jaw) jaws.Add((renderer, jaw));
             if (part.mesh.GetBlendShapeIndex("Blink") is >= 0 and var lid) lids.Add((renderer, lid));
             if (part.inMouth) { insides.Add(renderer); renderer.enabled = false; }

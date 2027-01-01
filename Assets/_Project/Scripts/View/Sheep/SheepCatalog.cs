@@ -20,6 +20,8 @@ public static class SheepShape
 {
     /// <summary>毛の一番長い所の長さ。</summary>
     public const float Wool = 0.115f;
+    /// <summary>毛の層の数。</summary>
+    public const int WoolLayers = 13;
     /// <summary>毛を刈った背中の高さと、またがる前後の位置。</summary>
     public const float Back = 1.035f, SeatZ = -0.06f;
     /// <summary>つかむ所。首の後ろの毛。</summary>

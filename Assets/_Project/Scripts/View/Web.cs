@@ -3,8 +3,6 @@ using MemoryPack;
 using Microsoft.Extensions.Logging;
 using SheepDerby.Model.Settings;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using ZLogger;
 
 namespace SheepDerby.View;
@@ -21,11 +19,13 @@ public static class Web
     public static bool Is => false;
 #endif
 
-    /// <summary>スマホの GPU とメモリーに合わせて、描く細かさと影の範囲を抑える。</summary>
-    public static void Lighten()
+    /// <summary>スマホのブラウザか。描く量を減らす。</summary>
+    public static bool Phone { get; } = Is && Application.isMobilePlatform;
+
+    /// <summary>始まるときに1度呼ぶ。</summary>
+    public static void Begin()
     {
-        if (!Is || !Application.isMobilePlatform || GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset pipeline) return;
-        (pipeline.renderScale, pipeline.shadowDistance, pipeline.shadowCascadeCount, pipeline.msaaSampleCount) = (0.8f, 30, 1, 1);
+        if (Phone) new GameObject("PhoneTuner").AddComponent<PhoneTuner>();
     }
 
     public static T Load<T>(string name) where T : UnityEngine.Object

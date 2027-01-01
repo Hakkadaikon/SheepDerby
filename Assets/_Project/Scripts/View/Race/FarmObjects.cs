@@ -39,7 +39,7 @@ public sealed class FarmObjects : MonoBehaviour
         for (var i = 0; i < course.Movers.Length; i++) movers.Add(Mover(course.Movers[i].Kind, i));
         (shots, kinds) = (new Moving[state.Shots.Length], new ShotKind[state.Shots.Length]);
         idle.Clear();
-        for (var i = 0; i < watchers.Length; i++)
+        for (var i = 0; i < watchers.Length; i += Web.Phone ? 2 : 1)
         {
             var beast = Beast(i + 7);
             beast.transform.SetPositionAndRotation(watchers[i], Quaternion.Euler(0, watchers[i].w, 0));
@@ -53,7 +53,7 @@ public sealed class FarmObjects : MonoBehaviour
     {
         ReadOnlySpan<int> wool = [0xF4EFE2, 0xEFE6D2, 0xFBF7EC, 0x4A4340, 0xE8DCC4];
         ReadOnlySpan<int> face = [0x2B2523, 0xE9D9C6, 0x3A302B, 0x171314, 0x5B4334];
-        return SheepView.Create(sheep, new("群れの羊" + seed, wool[seed % 5], face[(seed * 3 + 1) % 5], false, 0x8A6A3A), stage);
+        return SheepView.Create(sheep, new("群れの羊" + seed, wool[seed % 5], face[(seed * 3 + 1) % 5], false, 0x8A6A3A), stage, true);
     }
 
     Moving Mover(MoverKind kind, int i)

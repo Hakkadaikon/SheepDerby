@@ -14,7 +14,7 @@ public static class SheepBuilder
     const string Folder = "Sheep";
     public const string CatalogPath = AssetUtil.Root + "/" + Folder + "/SheepCatalog.asset";
     /// <summary>毛の層の数。</summary>
-    const int Layers = 13;
+    const int Layers = SheepShape.WoolLayers;
 
     /// <summary>骨の根元。左は x が負。</summary>
     static readonly Vector3[] Heads =

@@ -34,7 +34,7 @@ public sealed class GameLifetimeScope : LifetimeScope
         // メッセージ。計算の中で起きたことを、音・エフェクト・カメラへ配る
         builder.RegisterMessageBroker<RaceEvent>(builder.RegisterMessagePipe());
 
-        Web.Lighten();
+        Web.Begin();
 
         // Model
         if (Web.Is) builder.Register<WebSettingsStore>(Lifetime.Singleton).As<ISettingsStore>();
