@@ -59,7 +59,7 @@ public sealed class RaceViewModel : IDisposable
         (Banner.Value, Note.Value, WrongWay.Value, DogAlert.Value) = ("", "", false, false);
         Racers.Value = session.State.Racers.Length;
         Standings.Clear();
-        for (var i = 0; i < session.State.Racers.Length; i++) Standings.Add(default);
+        for (var i = 0; i < session.State.Racers.Length; i++) Standings.Add(new(-1, -1, false, false)); // 誰でもない行。最初の順位が必ず「変わった行」になる
         Refresh();
     }
 

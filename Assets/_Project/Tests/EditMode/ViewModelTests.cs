@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using ObservableCollections;
 using R3;
 using SheepDerby.Model.Balance;
 using SheepDerby.Model.Courses;
@@ -69,6 +70,17 @@ public sealed class ViewModelTests
             }
             return this;
         }
+    }
+
+    [Test]
+    public void 始まるときに_全部の行へ名前が届く()
+    {
+        var race = new RaceViewModel();
+        HashSet<int> written = [];
+        race.Standings.ObserveReplace().Subscribe(x => written.Add(x.Index));
+        // 番号 0 の乗り手が、相手として1位に並ぶ
+        race.Bind(new RaceSession(Lab.Balance, new(CourseId.SiloFarm, [0, 1], 1, 1), [new Auto(), new Auto()], 1));
+        Assert.That(written, Is.EquivalentTo(Enumerable.Range(0, race.Standings.Count)));
     }
 
     [Test]
