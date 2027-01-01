@@ -20,6 +20,10 @@
 
 ■ 画面のフォント
   Windows に入っているもの（游ゴシック、Bahnschrift など）を実行時に読む。フォントは同梱していない
+  ブラウザ版だけは、次の2つを同梱している (SIL Open Font License 1.1)
+  Noto Sans JP（使う字だけを太字で抜き出したもの） Copyright 2014-2021 Adobe (http://www.adobe.com/),
+  with Reserved Font Name 'Source'.  全文は Licenses/NotoSansJP-OFL.txt
+  Bebas Neue  Copyright (c) 2010 by Dharma Type.  全文は Licenses/BebasNeue-OFL.txt
 
 ■ MakeHuman / MPFB2 の人体メッシュ・骨格・体型データ (CC0 1.0 Universal)
   登場人物の素体として加工して使用。取得元コミット 30c159e4632ce72a6c0c6ec9650987cf432608cc
