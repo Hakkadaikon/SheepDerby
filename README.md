@@ -5,6 +5,8 @@
 
 空・土・草の色と質感は、実際の牧場の写真をもとに作っています。企画は [docs/企画書.md](docs/企画書.md)、細かい決まりは [docs/仕様.md](docs/仕様.md) にあります。
 
+**[ブラウザで遊ぶ](https://hakkadaikon.github.io/SheepDerby/)**（PC 向け。最初に約55MBを読み込みます）／[Windows 版をダウンロード](https://github.com/Hakkadaikon/SheepDerby/releases)
+
 ## 遊び方
 
 | 操作 | キーボード | ゲームパッド |
