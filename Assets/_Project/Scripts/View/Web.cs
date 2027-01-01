@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using MemoryPack;
 using Microsoft.Extensions.Logging;
 using SheepDerby.Model.Settings;
@@ -15,8 +16,19 @@ public static class Web
 {
 #if UNITY_WEBGL && !UNITY_EDITOR
     public static bool Is => true;
+
+    // 中身はページ側の nostr.js。文字を打つ欄は、スマホのキーボードが使えるよう HTML で出す
+    [DllImport("__Internal")] static extern void SheepNostrShare(string text);
+    [DllImport("__Internal")] static extern void SheepNostrRelays();
+    public static void Share(string text) => SheepNostrShare(text);
+    public static void OpenRelays() => SheepNostrRelays();
+    /// <summary>ページの入力欄に打った字を、ゲームが横取りしないようにする。</summary>
+    static void ReleaseKeyboard() => WebGLInput.captureAllKeyboardInput = false;
 #else
     public static bool Is => false;
+    public static void Share(string text) { }
+    public static void OpenRelays() { }
+    static void ReleaseKeyboard() { }
 #endif
 
     /// <summary>スマホのブラウザか。描く量を減らす。</summary>
@@ -25,6 +37,7 @@ public static class Web
     /// <summary>始まるときに1度呼ぶ。</summary>
     public static void Begin()
     {
+        ReleaseKeyboard();
         if (Phone) new GameObject("PhoneTuner").AddComponent<PhoneTuner>();
     }
 

@@ -101,6 +101,43 @@ public sealed class ViewModelTests
         Assert.That(app.Spoken.Select(static x => x.Scene), Is.SupersetOf(new[] { "title", "select", "ready", "go", "start", "win" }));
     }
 
+    const string Page = "https://hakkadaikon.github.io/SheepDerby/";
+
+    [Test]
+    public void 共有する文に_コースと順位と時間とハッシュタグが入る()
+    {
+        var app = new App();
+        app.Flow.PlayCommand.Execute(GameMode.Single);
+        app.Flow.PickRiderCommand.Execute(0);
+        app.Flow.PickCourseCommand.Execute(1);
+        app.RunRace();
+        var me = app.Result.Rows.Single(static x => x.Local);
+        Assert.That(app.Result.ShareText, Is.EqualTo($"穀物うねり街道で4頭中{me.Place}位！\n{me.Name}＆{me.Sheep}　{me.Time}\n\n{Page}\n#おっさん羊ダービー"));
+    }
+
+    [Test]
+    public void タイムアタックの共有する文は_順位ではなく時間を伝える()
+    {
+        var app = new App();
+        app.Flow.PlayCommand.Execute(GameMode.TimeAttack);
+        app.Flow.PickRiderCommand.Execute(0);
+        app.Flow.PickCourseCommand.Execute(0);
+        app.RunRace();
+        var me = app.Result.Rows.Single();
+        Assert.That(app.Result.ShareText, Is.EqualTo($"サイロ牧場のタイムアタックを {me.Time} で完走。新記録！\n{me.Name}＆{me.Sheep}\n\n{Page}\n#おっさん羊ダービー"));
+    }
+
+    [Test]
+    public void グランプリの共有する文は_総合順位と点を伝える()
+    {
+        var app = new App();
+        app.Flow.PlayCommand.Execute(GameMode.GrandPrix);
+        app.Flow.PickRiderCommand.Execute(0);
+        for (var round = 0; round < 3; round++) { app.RunRace(); app.Flow.NextCommand.Execute(Unit.Default); }
+        var me = app.Result.Rows.Single(static x => x.Local);
+        Assert.That(app.Result.ShareText, Is.EqualTo($"グランプリで総合{me.Place}位（{me.Points}点）！\n{me.Name}＆{me.Sheep}\n\n{Page}\n#おっさん羊ダービー"));
+    }
+
     [Test]
     public void グランプリは3戦の合計点で順位が決まる()
     {

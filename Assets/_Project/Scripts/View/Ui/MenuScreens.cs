@@ -253,6 +253,7 @@ public sealed class SettingsPanel : BoardPanel
             ("声", "実況と乗り手の声。0 で消音します", Choice.Percent(s.VoiceVolume)));
         Group(2, "カメラ", Icon.Camera,
             ("揺れ", "酔いやすいときは下げてください。0 で揺れません", Choice.Percent(s.CameraShake)));
+        if (Web.Is) Button(Board, "結果を送る Nostr のリレー", null, new(0, 1), new(Side + 48, y), new(Wide, High), 25, "結果を共有するときの送り先を変えます", () => Run(flow.BackCommand), Web.OpenRelays);
         const float half = (Wide - 16) / 2;
         Button(Board, "初期設定にもどす", null, new(0, 0), new(Side + 48, 74), new(half, 70), 26, "この画面の設定を、すべて初めの値にもどします", () => Run(flow.BackCommand), () => { s.Reset(); foreach (var x in Items) x.Refresh(); });
         Button(Board, "決定", null, new(0, 0), new(Side + 48 + half + 16, 74), new(half, 70), 26, "変えた内容は自動で保存されます", () => Run(flow.BackCommand), () => Run(flow.BackCommand));
@@ -267,7 +268,7 @@ public sealed class SettingsPanel : BoardPanel
         var at = Items.IndexOf(item);
         for (var i = 0; i < tabs.Length; i++)
         {
-            var on = at >= tabs[i].First && at < (i + 1 < tabs.Length ? tabs[i + 1].First : Items.Count - 2);
+            var on = at >= tabs[i].First && at < (i + 1 < tabs.Length ? tabs[i + 1].First : Items.Count - (Web.Is ? 3 : 2));
             tabs[i].Plate.Light(on);
             tabs[i].Symbol.color = tabs[i].Text.color = on ? Color.white : UiKit.Dim;
         }
@@ -383,14 +384,17 @@ public sealed class ResultScreen : MenuScreen
         UiKit.Rule(board, new(0.5f, 1), new(0, -100), 1052);
         list = UiKit.Rect(board, "List", new(0.5f, 1), new(0, -118), new(1040, 700));
 
+        var count = (cup ? 1 : 3) + (Web.Is ? 1 : 0);
+        var wide = (1040 - 10f * (count - 1)) / count;
         void Add(string name, Action submit) =>
-            Button(board, name, null, new(0, 0), new(30 + Items.Count * 350, 32), new(cup ? 1040 : 340, 74), 28, "", () => Run(flow.BackCommand), submit);
+            Button(board, name, null, new(0, 0), new(30 + Items.Count * (wide + 10), 32), new(wide, 74), 28, "", () => Run(flow.BackCommand), submit);
         Add(cup ? "タイトルへ" : "つぎへ", () => Run(flow.NextCommand));
         if (!cup)
         {
             Add("もう一度", () => Run(flow.RetryCommand));
             Add("タイトルへ", () => Run(flow.BackToTitleCommand));
         }
+        if (Web.Is) Add("共有", () => Web.Share(result.ShareText));
         MenuItem.ChainRow(Items);
     }
 

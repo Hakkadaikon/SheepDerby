@@ -19,6 +19,13 @@
   @media (orientation: portrait) { .phone #turn { display: grid; } }
   #error { color: #ffb4a0; white-space: pre-wrap; }
   button { font: inherit; color: #0b1419; background: #4fd8f0; border: 0; border-radius: 6px; padding: 12px 28px; cursor: pointer; }
+  dialog { width: min(560px, 92vw); max-height: 94dvh; box-sizing: border-box; overflow: auto; padding: 18px 22px; color: inherit; background: #0c2630; border: 1px solid #4fd8f0; border-radius: 8px; }
+  dialog::backdrop { background: #0008; }
+  dialog h2 { margin: 0 0 8px; font-size: 20px; }
+  dialog textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; font: inherit; font-size: 16px; color: inherit; background: #081a21; border: 1px solid #3a7c8c; border-radius: 6px; -webkit-user-select: text !important; user-select: text !important; touch-action: auto !important; }
+  dialog .status { color: #ffe0a0; } dialog ul { margin: 4px 0; padding-left: 20px; font-size: 13px; color: #b4cbd4; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .row button { padding: 10px 18px; }
+  button:disabled { opacity: .5; } button.sub { color: #eaf6fb; background: #24505e; } [hidden] { display: none !important; }
   a { color: #4fd8f0; }
 </style>
 </head>
@@ -34,6 +41,7 @@
   <p id="error"></p>
 </div>
 <div id="turn"><p>画面を横向きにしてください</p></div>
+<script src="nostr.js"></script>
 <script>
   const $ = id => document.getElementById(id), canvas = $("unity-canvas");
   // iPad は PC と同じ名乗り方をするので、触れる画面かどうかも見る
@@ -46,6 +54,7 @@
     canvas.style.height = Math.min(innerHeight, width * 9 / 16) + "px";
   }
   addEventListener("resize", fit);
+  addEventListener("pointerdown", () => { if (!document.querySelector("dialog")) setTimeout(() => canvas.focus()); }); // 余白を押してもキーが効くようにする
   fit();
 
   const config = {
@@ -88,7 +97,7 @@
       load();
       try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch { }
     };
-    addEventListener("contextmenu", e => e.preventDefault());
+    addEventListener("contextmenu", e => { if (!e.target.closest?.("dialog")) e.preventDefault(); });
   } else load();
 </script>
 </body>
