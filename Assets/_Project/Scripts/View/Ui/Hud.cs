@@ -155,13 +155,28 @@ public sealed class Hud
         race.Note.Subscribe(note, static (x, t) => t.text = x).AddTo(root);
         race.WrongWay.Subscribe(wrong.gameObject, static (x, g) => g.SetActive(x)).AddTo(root);
         race.DogAlert.Subscribe(dog.gameObject, static (x, g) => g.SetActive(x)).AddTo(root);
-        input.IsGamepad.Subscribe(this, static (x, h) => { h.hints[0].gameObject.SetActive(!x); h.hints[1].gameObject.SetActive(x); }).AddTo(root);
+        input.IsGamepad.CombineLatest(input.IsTouch, static (pad, touch) => (pad, touch)).Subscribe((h: this, data, disc), static (x, o) =>
+        {
+            o.h.hints[0].gameObject.SetActive(!x.pad && !x.touch);
+            o.h.hints[1].gameObject.SetActive(x.pad);
+            o.h.course.gameObject.SetActive(!x.touch);
+            // 画面のボタンで遊ぶときは、両手の親指の下を空ける
+            Place(o.data, new(x.touch ? 0.5f : 1, 0), x.touch ? new(0, 24) : new(-44, 96), x.touch ? 0.8f : 1);
+            Place(o.disc, new(0, x.touch ? 1 : 0), x.touch ? new(44, -214) : new(44, 88), x.touch ? 0.8f : 1);
+            o.h.dog.anchoredPosition = new(0, x.touch ? 200 : 130);
+        }).AddTo(root);
         race.Standings.ObserveReplace().Subscribe(this, static (x, h) => h.ShowRow(x.Index, x.NewValue)).AddTo(root);
         race.Standings.ObserveCountChanged().Subscribe(this, static (n, h) => { for (var i = 0; i < h.rows.Length; i++) h.rows[i].Rect.gameObject.SetActive(i < n); }).AddTo(root);
     }
 
     /// <summary>速さの棒がいっぱいになる値。加速したときの最高に近い。</summary>
     const float FullKmh = 280;
+
+    static void Place(RectTransform r, Vector2 corner, Vector2 at, float scale)
+    {
+        r.anchorMin = r.anchorMax = r.pivot = corner;
+        (r.anchoredPosition, r.localScale) = (at, Vector3.one * scale);
+    }
 
     public bool Visible { set { if (root.gameObject.activeSelf != value) root.gameObject.SetActive(value); } }
 

@@ -9,7 +9,7 @@ using PlayerInput = SheepDerby.Model.Race.PlayerInput;
 namespace SheepDerby.View;
 
 /// <summary>
-/// 手元のキーボードとゲームパッド。画面の更新と計算の1フレームはずれるので、
+/// 手元のキーボードとゲームパッドと、画面のボタン。画面の更新と計算の1フレームはずれるので、
 /// 間に押されたボタンは溜めておき、次の計算に必ず渡す。
 /// </summary>
 [DefaultExecutionOrder(-50)]
@@ -29,14 +29,28 @@ public sealed class LocalInput : MonoBehaviour, IInputSource
     readonly InputAction[] actions = new InputAction[Map.Length];
     readonly Subject<Unit> pausePressed = new();
     InputAction left, right, stick, pause;
-    Buttons held, latched, blocked;
+    Buttons held, latched, blocked, touched;
     float steer;
     bool active;
+    RacePhase lastPhase;
     PlayerInput? injected;
 
     public ReactiveProperty<bool> IsGamepad { get; } = new(false);
+    /// <summary>画面に触れて遊んでいる。キーかゲームパッドに触ると戻る。</summary>
+    public ReactiveProperty<bool> IsTouch { get; } = new(Application.isMobilePlatform);
     public Observable<Unit> PausePressed => pausePressed;
-    public bool LookBack => (held & Buttons.Back) != 0;
+    public bool LookBack => ((held | touched) & Buttons.Back) != 0;
+
+    /// <summary>画面のハンドル。-1〜1。</summary>
+    public float TouchSteer { get; set; }
+    /// <summary>画面のボタン。計算の合間に押して離しても拾う。</summary>
+    public void Touch(Buttons button, bool down)
+    {
+        if (!down) { touched &= ~button; return; }
+        touched |= button;
+        if (active) latched |= button;
+    }
+    public void Pause() => pausePressed.OnNext(Unit.Default);
 
     /// <summary>レース中だけ true。切り替え直後は、押しっぱなしの決定ボタンを操作として扱わない。</summary>
     public bool Active
@@ -46,7 +60,7 @@ public sealed class LocalInput : MonoBehaviour, IInputSource
         {
             if (active == value) return;
             active = value;
-            (latched, held, steer) = (0, 0, 0);
+            (latched, held, steer, touched, TouchSteer) = (0, 0, 0, 0, 0);
             blocked = Buttons.Drift | Buttons.Ram | Buttons.Item; // 走るボタンは、押したままでもすぐ効かせる
         }
     }
@@ -96,8 +110,9 @@ public sealed class LocalInput : MonoBehaviour, IInputSource
 
     void DetectDevice()
     {
-        if (Gamepad.current is { } pad && (Mathf.Abs(pad.leftStick.ReadValue().x) > 0.4f || pad.buttonSouth.isPressed || pad.buttonEast.isPressed || pad.startButton.isPressed || pad.rightTrigger.isPressed || pad.dpad.ReadValue() != Vector2.zero)) IsGamepad.Value = true;
-        else if (Keyboard.current is { anyKey: { wasPressedThisFrame: true } }) IsGamepad.Value = false;
+        if (Gamepad.current is { } pad && (Mathf.Abs(pad.leftStick.ReadValue().x) > 0.4f || pad.buttonSouth.isPressed || pad.buttonEast.isPressed || pad.startButton.isPressed || pad.rightTrigger.isPressed || pad.dpad.ReadValue() != Vector2.zero)) (IsGamepad.Value, IsTouch.Value) = (true, false);
+        else if (Keyboard.current is { anyKey: { wasPressedThisFrame: true } }) (IsGamepad.Value, IsTouch.Value) = (false, false);
+        else if (Touchscreen.current is { } screen && screen.primaryTouch.press.wasPressedThisFrame) (IsGamepad.Value, IsTouch.Value) = (false, true);
     }
 
     /// <summary>自動確認用。実際の入力の代わりに使う。null で元に戻る。</summary>
@@ -109,7 +124,10 @@ public sealed class LocalInput : MonoBehaviour, IInputSource
     public bool TryGet(int tick, Simulation simulation, out PlayerInput input)
     {
         if (Autopilot is not null) return Autopilot.TryGet(tick, simulation, out input);
-        input = injected ?? PlayerInput.From(steer, held | latched);
+        var phase = simulation.State.Phase;
+        if (lastPhase is RacePhase.Countdown && phase is not RacePhase.Countdown) touched &= ~Buttons.Drift; // 合図まで「走る」だった指で、跳ねないようにする
+        lastPhase = phase;
+        input = injected ?? (IsTouch.Value ? PlayerInput.FromTouch(TouchSteer, touched | latched, phase) : PlayerInput.From(steer, held | latched));
         latched = 0;
         return true;
     }

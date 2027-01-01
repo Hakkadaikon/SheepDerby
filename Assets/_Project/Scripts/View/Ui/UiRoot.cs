@@ -24,16 +24,19 @@ public sealed class UiRoot : MonoBehaviour
     MenuScreen title, rider, course, pause, result, cup, settingsPanel, howTo;
     MenuScreen[] screens = [];
     int changedFrame = -1;
+    TouchPad touch;
+    RaceViewModel race;
+    bool playing;
 
     [Inject]
     public void Construct(AppFlowViewModel flow, RaceViewModel race, ResultViewModel results, RecordViewModel records, SettingsViewModel settings, CueViewModel cues, BalanceFiles balance, LocalInput input, RaceDriver driver, Sfx sfx, Voices voices)
     {
-        (this.flow, this.input, this.driver) = (flow, input, driver);
+        (this.flow, this.input, this.driver, this.race) = (flow, input, driver, race);
         Action<UiSound> sound = sfx.Ui;
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         var scaler = gameObject.AddComponent<CanvasScaler>();
-        (scaler.uiScaleMode, scaler.referenceResolution, scaler.screenMatchMode, scaler.matchWidthOrHeight) = (CanvasScaler.ScaleMode.ScaleWithScreenSize, new(1920, 1080), CanvasScaler.ScreenMatchMode.MatchWidthOrHeight, 0.5f);
+        (scaler.uiScaleMode, scaler.referenceResolution, scaler.screenMatchMode, scaler.matchWidthOrHeight) = (CanvasScaler.ScaleMode.ScaleWithScreenSize, new(1920, 1080), CanvasScaler.ScreenMatchMode.Expand, 0); // 横に長いスマホでも、縦の 1080 が欠けないようにする
         gameObject.AddComponent<GraphicRaycaster>();
         events = new GameObject("EventSystem").AddComponent<EventSystem>();
         var module = events.gameObject.AddComponent<InputSystemUIInputModule>();
@@ -41,6 +44,7 @@ public sealed class UiRoot : MonoBehaviour
         (module.moveRepeatDelay, module.moveRepeatRate) = (0.35f, 0.09f);
 
         hud = new(transform, art, race, input, balance);
+        touch = new(transform, input);
         title = new TitleScreen(transform, art, flow, sound);
         rider = new RiderScreen(transform, art, flow, settings, balance, cues, sound);
         course = new CourseScreen(transform, art, flow, settings, records, cues, sound);
@@ -52,6 +56,7 @@ public sealed class UiRoot : MonoBehaviour
         screens = [settingsPanel, howTo, pause, result, cup, course, rider, title];
         flow.Screen.CombineLatest(flow.Panel, static (s, p) => (s, p)).Subscribe(this, static (x, self) => self.Show(x.s, x.p)).AddTo(this);
         flow.QuitCommand.Subscribe(static _ => Application.Quit()).AddTo(this);
+        input.IsTouch.Subscribe(this, static (x, self) => self.touch.Visible = self.playing && x).AddTo(this);
         input.PausePressed.Subscribe(this, static (_, self) =>
         {
             if (self.changedFrame == Time.frameCount) return; // 同じ Esc で「戻る」と「一時停止」が両方働くのを防ぐ
@@ -67,6 +72,8 @@ public sealed class UiRoot : MonoBehaviour
         events.sendNavigationEvents = false; // このフレームの決定・取り消しを次の画面に渡さない
         var free = panel is AppPanel.None;
         hud.Visible = screen is AppScreen.Race or AppScreen.Pause;
+        playing = screen is AppScreen.Race && free;
+        touch.Visible = playing && input.IsTouch.Value;
         title.Set(screen is AppScreen.Title, free);
         rider.Set(screen is AppScreen.Rider, free);
         course.Set(screen is AppScreen.Course, free);
@@ -75,7 +82,6 @@ public sealed class UiRoot : MonoBehaviour
         cup.Set(screen is AppScreen.Cup, free);
         settingsPanel.Set(panel is AppPanel.Settings, true);
         howTo.Set(panel is AppPanel.HowTo, true);
-        var playing = screen is AppScreen.Race && free;
         input.Active = playing;
         if (playing) events.SetSelectedGameObject(null);
         Cursor.visible = !playing;
@@ -91,7 +97,11 @@ public sealed class UiRoot : MonoBehaviour
             if (x.IsActive) { x.Select(); break; }
     }
 
-    void LateUpdate() => hud?.Tick(driver, FrameClock.Delta);
+    void LateUpdate()
+    {
+        hud?.Tick(driver, FrameClock.Delta);
+        touch?.Tick(race);
+    }
 
     void OnApplicationFocus(bool focused)
     {

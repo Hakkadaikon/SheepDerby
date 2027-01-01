@@ -5,7 +5,7 @@
 
 空・土・草の色と質感は、実際の牧場の写真をもとに作っています。企画は [docs/企画書.md](docs/企画書.md)、細かい決まりは [docs/仕様.md](docs/仕様.md) にあります。
 
-**[ブラウザで遊ぶ](https://hakkadaikon.github.io/SheepDerby/)**（PC 向け。最初に約55MBを読み込みます）／[Windows 版をダウンロード](https://github.com/Hakkadaikon/SheepDerby/releases)
+**[ブラウザで遊ぶ](https://hakkadaikon.github.io/SheepDerby/)**（PC は約55MB、スマホは約40MBを最初に読み込みます）／[Windows 版をダウンロード](https://github.com/Hakkadaikon/SheepDerby/releases)
 
 ## 遊び方
 
@@ -89,6 +89,8 @@ Model と ViewModel のテストを Unity なしで動かします。Unity を�
 | `… -Step check` | ビルドした exe を自動で操作し、画像と合否を `TestResults/check` に出す |
 
 ブラウザ版は、Windows のフォントの代わりに `WebSource/Fonts` のフォントを使います。画面に新しい漢字を足したら `python Tools/web_font.py` で作り直してください。
+
+スマホは画面に触れて遊びます（横向き）。走るのは自動で、左側を横にすべらせて曲がり、右側のボタンでドリフト・頭突き・アイテムを使います。スマホの GPU は PC 用の絵の圧縮を読めないので、`build-web` は絵だけが違うデータをもう1つ作ります。
 
 ## アーキテクチャ（MVVM）
 
