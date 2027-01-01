@@ -88,15 +88,25 @@ public static class BuildScript
                 var name = clip.name;
                 File.WriteAllBytes($"{bundled}/Sfx/{name}.bytes", View.SoundBank.Pack(clip) ?? throw new BuildFailedException($"効果音を読めません: {name}"));
             }
-            EditorUserBuildSettings.overrideMaxTextureSize = WebTextureSize;
             AssetDatabase.Refresh();
             PlayerSettings.SetAdditionalCompilerArguments(NamedBuildTarget.WebGL, [$"-pathmap:\"{root}\"=SheepDerby"]);
-            report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = [SceneBuilder.ScenePath], locationPathName = output, target = BuildTarget.WebGL });
+            // スマホの GPU は PC 用の圧縮（DXT）を読めず、開くとメモリーが足りなくなる。絵だけが違うデータを別に作る
+            BuildReport Make(string to, WebGLTextureSubtarget format, int max)
+            {
+                (EditorUserBuildSettings.webGLBuildSubtarget, EditorUserBuildSettings.overrideMaxTextureSize) = (format, max);
+                AssetDatabase.Refresh();
+                return BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = [SceneBuilder.ScenePath], locationPathName = to, target = BuildTarget.WebGL });
+            }
+            var phone = Path.GetFullPath($"Build/{ProjectSetup.ExeName}-Phone");
+            report = Make(phone, WebGLTextureSubtarget.ASTC, PhoneTextureSize);
+            if (report.summary.result is BuildResult.Succeeded) report = Make(output, WebGLTextureSubtarget.DXT, WebTextureSize);
+            if (report.summary.result is BuildResult.Succeeded)
+                File.Copy($"{phone}/Build/{ProjectSetup.ExeName}-Phone.data.unityweb", $"{output}/Build/{ProjectSetup.ExeName}-Phone.data.unityweb", true);
         }
         finally
         {
             AssetDatabase.DeleteAsset(bundled);
-            EditorUserBuildSettings.overrideMaxTextureSize = size;
+            (EditorUserBuildSettings.overrideMaxTextureSize, EditorUserBuildSettings.webGLBuildSubtarget) = (size, WebGLTextureSubtarget.Generic);
             PlayerSettings.SetAdditionalCompilerArguments(NamedBuildTarget.WebGL, []);
             ProjectSetup.Apply(); // Windows 版の設定に戻しておく
         }
@@ -110,7 +120,7 @@ public static class BuildScript
     }
 
     /// <summary>ブラウザ版の絵の最大の大きさ。読み込む量を減らす。</summary>
-    const int WebTextureSize = 1024;
+    const int WebTextureSize = 1024, PhoneTextureSize = 512;
 
     /// <summary>作った PC のフォルダ名が残っていたら、配布できないので失敗させる。</summary>
     static void CheckPrivate(string output, string root)
