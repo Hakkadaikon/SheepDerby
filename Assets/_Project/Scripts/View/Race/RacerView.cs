@@ -121,6 +121,16 @@ public sealed class RacerView
         if (dt > 0) Dust(b, position, forward * speed, speed, dt, effects, sim);
     }
 
+    /// <summary>遠いときや後ろ姿では、目や眉などの細かい部品を描かない。</summary>
+    public void Simplify(Vector3 eye)
+    {
+        var to = eye - root.position;
+        var close = to.sqrMagnitude < 12 * 12 && Vector3.Dot(root.forward, to) > 0;
+        var near = to.sqrMagnitude < 30 * 30;
+        sheep.Detail(close, near);
+        rider.Detail(close, near);
+    }
+
     void Dust(in Racer r, Vector3 at, Vector3 velocity, float speed, float dt, RaceEffects effects, Simulation sim)
     {
         if (r.Air || Mathf.Abs(speed) < 4) return;

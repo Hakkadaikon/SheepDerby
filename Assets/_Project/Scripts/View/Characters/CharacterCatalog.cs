@@ -9,6 +9,8 @@ public struct RiderPart
 {
     public string name;
     public Mesh mesh;
+    /// <summary>スマホ用に頂点を減らした形。LightMeshes が作る。</summary>
+    public Mesh light;
     public Material material;
     /// <summary>口の中にあり、閉じている間は見えない。</summary>
     public bool inMouth;

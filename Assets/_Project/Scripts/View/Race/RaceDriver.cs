@@ -139,6 +139,7 @@ public sealed class RaceDriver : MonoBehaviour
         {
             ref readonly var r = ref state.Racers[i];
             racers[i].Tick(sim, before[i], r, alpha, motion, r.Rank, effects, voices.Mouth(i));
+            if (Web.Phone) racers[i].Simplify(raceCamera.transform.position);
             if (racers[i].Stepped && dt > 0 && !r.Air) sfx.Step(racers[i].Position, Mathf.Clamp01(r.Speed / 44), i == session.LocalPlayer);
         }
         ghost?.Tick(flow.Ghost.Simulation, ghostBefore, flow.Ghost.State.Racers[0], alpha, motion, 1, effects, 0);

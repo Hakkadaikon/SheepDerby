@@ -40,7 +40,7 @@ public static class CharacterBuilder
         catalog.riders = new RiderBody[Roster.All.Length];
         for (var who = 0; who < catalog.riders.Length; who++) catalog.riders[who] = new Fitting(workshop, who).Finish();
         catalog = AssetUtil.Save(catalog, $"{Folder}/CharacterCatalog.asset");
-        AssetDatabase.SaveAssets();
+        LightMeshes.Build();
         return catalog;
     }
 

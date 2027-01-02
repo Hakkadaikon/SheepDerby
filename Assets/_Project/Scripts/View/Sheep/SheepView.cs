@@ -31,7 +31,9 @@ public sealed class SheepView : MonoBehaviour
     Vector3[] rest;
     int[] parents;
     Material wool;
-    SkinnedMeshRenderer cloth;
+    SkinnedMeshRenderer cloth, trunk;
+    /// <summary>近くで前から見るときだけ描く、細かい部品。</summary>
+    readonly List<Renderer> fine = [], middle = [];
     float stride, wag, seed, wind;
     Color flash;
 
@@ -67,18 +69,27 @@ public sealed class SheepView : MonoBehaviour
         }
         // 毛の下の肌は、毛の色を薄くした桃色
         var furry = catalog.wool != null; // 牧羊犬は毛の層を持たず、体の色がそのまま見える
-        Part("Body", catalog.body, catalog.skin, furry ? Color.Lerp(new Color(0.93f, 0.72f, 0.66f), Of(look.Wool), 0.22f) : Of(look.Wool));
-        Part("Face", catalog.face, catalog.skin, Of(look.Face));
-        Part("Hooves", catalog.hooves, catalog.dark, new Color(0.10f, 0.085f, 0.075f));
-        Part("Eyes", catalog.eyes, catalog.eye, Color.white);
-        Part("Tongue", catalog.tongue, catalog.skin, new Color(0.80f, 0.38f, 0.40f));
-        cloth = Part("Cloth", catalog.cloth, catalog.clothMaterial, Of(look.Cloth));
-        if (furry) Part("Bell", catalog.bell, catalog.bellMaterial, catalog.bellMaterial.GetColor(BaseColor));
-        if (look.Horns) Part("Horns", catalog.horns, catalog.horn, Color.white);
-        if (furry) wool = Part("Wool", Web.Phone ? ThinWool.Of(catalog.wool, SheepShape.WoolLayers, crowd) : catalog.wool, catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
-        if (Web.Phone) // 影は走者の体だけで落とす
+        var phone = Web.Phone;
+        Mesh Pick(Mesh full, Mesh light) => phone && light != null ? light : full;
+        var simple = phone && crowd; // スマホでは、走者でない羊は顔と毛だけにする
+        if (!simple) trunk = Part("Body", Pick(catalog.body, catalog.lightBody), catalog.skin, furry ? Color.Lerp(new Color(0.93f, 0.72f, 0.66f), Of(look.Wool), 0.22f) : Of(look.Wool));
+        Part("Face", Pick(catalog.face, catalog.lightFace), catalog.skin, Of(look.Face));
+        if (!simple)
+        {
+            middle.Add(Part("Hooves", Pick(catalog.hooves, catalog.lightHooves), catalog.dark, new Color(0.10f, 0.085f, 0.075f)));
+            fine.Add(Part("Eyes", Pick(catalog.eyes, catalog.lightEyes), catalog.eye, Color.white));
+            fine.Add(Part("Tongue", catalog.tongue, catalog.skin, new Color(0.80f, 0.38f, 0.40f)));
+            cloth = Part("Cloth", Pick(catalog.cloth, catalog.lightCloth), catalog.clothMaterial, Of(look.Cloth));
+            if (furry) fine.Add(Part("Bell", Pick(catalog.bell, catalog.lightBell), catalog.bellMaterial, catalog.bellMaterial.GetColor(BaseColor)));
+        }
+        if (look.Horns) middle.Add(Part("Horns", Pick(catalog.horns, catalog.lightHorns), catalog.horn, Color.white));
+        if (cloth != null) middle.Add(cloth);
+        if (furry) wool = Part("Wool", Pick(catalog.wool, crowd ? catalog.lightCrowd : catalog.lightWool), catalog.woolMaterial, Of(look.Wool)).sharedMaterial;
+        if (simple)
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.gameObject.layer = PhoneTuner.NearLayer;
+        if (phone) // 影は走者の毛と脚だけで落とす
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                if (crowd || r.name is not ("Body" or "Face")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (crowd || r.name is not ("Wool" or "Face")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Apply(new() { Wool = 1 }, 0);
     }
 
@@ -150,7 +161,8 @@ public sealed class SheepView : MonoBehaviour
         wool.SetFloat(Length, p.Wool);
         wool.SetFloat(Golden, p.Golden);
         wool.SetFloat(Wind, wind);
-        cloth.SetBlendShapeWeight(0, (1 - p.Wool) * 100);
+        if (cloth != null) cloth.SetBlendShapeWeight(0, (1 - p.Wool) * 100);
+        if (trunk != null && Web.Phone) trunk.enabled = p.Wool < 0.97f; // 毛に隠れている間は描かない
 
         var chest = (int)SheepBone.Chest;
         SeatRotation = Quaternion.Slerp(turned[0], turned[chest], 0.4f);
@@ -206,6 +218,14 @@ public sealed class SheepView : MonoBehaviour
         Turn(hoof, Quaternion.Inverse(low) * Quaternion.Euler(tip, 0, 0));
     }
 
+    /// <param name="close">目や鈴まで描く</param>
+    /// <param name="near">ひづめ・角・敷物まで描く</param>
+    public void Detail(bool close, bool near)
+    {
+        foreach (var x in fine) x.enabled = close;
+        foreach (var x in middle) x.enabled = near;
+    }
+
     /// <summary>全身を光らせる。</summary>
     public void SetFlash(Color color, float amount)
     {
@@ -218,6 +238,7 @@ public sealed class SheepView : MonoBehaviour
     /// <summary>ゴースト用に、全体を1つの材質で描く。</summary>
     public void Ghost(Material material)
     {
+        trunk = null; // 毛を描かないので、体はいつも見せる
         foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             if (r.name is "Wool" or "Tongue") { r.enabled = false; continue; }

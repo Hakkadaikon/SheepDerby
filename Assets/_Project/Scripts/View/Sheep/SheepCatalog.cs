@@ -12,6 +12,8 @@ public sealed class SheepCatalog : ScriptableObject
     public int[] boneParents;
     /// <summary>毛の下の体・顔と脚・ひづめ・目・口の中・毛・背中の敷物・首の鈴・角。</summary>
     public Mesh body, face, hooves, eyes, tongue, wool, cloth, bell, horns;
+    /// <summary>スマホ用に頂点を減らした形。lightCrowd は走者でない羊の毛。LightMeshes が作る。</summary>
+    public Mesh lightBody, lightFace, lightHooves, lightEyes, lightCloth, lightBell, lightHorns, lightWool, lightCrowd;
     public Material skin, dark, eye, woolMaterial, clothMaterial, bellMaterial, horn;
 }
 

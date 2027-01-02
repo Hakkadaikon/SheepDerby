@@ -16,6 +16,8 @@ public sealed class CharacterView : MonoBehaviour
     Color flash;
     /// <summary>口を開ける形・まぶたを閉じる形を持つ部品と、口の中にしかない部品。</summary>
     readonly List<(SkinnedMeshRenderer Renderer, int Shape)> jaws = [], lids = [];
+    /// <summary>近くで前から見るときだけ描く、顔の細かい部品。</summary>
+    readonly List<Renderer> fine = [], middle = [];
     readonly List<SkinnedMeshRenderer> insides = [];
     float mouth, lid, nextBlink;
     Mesh backText;
@@ -59,7 +61,7 @@ public sealed class CharacterView : MonoBehaviour
             renderer.transform.SetParent(rig.transform, false);
             var material = new Material(part.material);
             materials.Add((material, material.GetColor(BaseColor)));
-            renderer.sharedMesh = part.mesh;
+            renderer.sharedMesh = Web.Phone && part.light != null ? part.light : part.mesh;
             renderer.sharedMaterial = material;
             renderer.bones = bones;
             renderer.rootBone = rig.Bone(BoneId.Pelvis);
@@ -69,6 +71,8 @@ public sealed class CharacterView : MonoBehaviour
             if (Web.Phone && part.name is not ("Skin" or "Clothes")) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (part.mesh.GetBlendShapeIndex("Jaw") is >= 0 and var jaw) jaws.Add((renderer, jaw));
             if (part.mesh.GetBlendShapeIndex("Blink") is >= 0 and var lid) lids.Add((renderer, lid));
+            if (part.name is "Eyes" or "Brows" or "Lashes" or "Mustache") fine.Add(renderer);
+            else if (part.name is not ("Skin" or "Clothes" or "Hat" or "Hair" or "Pants" or "Apron") && !part.inMouth) middle.Add(renderer);
             if (part.inMouth) { insides.Add(renderer); renderer.enabled = false; }
             if (part.name == "Clothes" && look.BackText is { Length: > 0 } text) AddBackText(text, look.TopColor, part.mesh, bones);
         }
@@ -128,7 +132,7 @@ public sealed class CharacterView : MonoBehaviour
                     p = new Vector3((p.x - bounds.center.x) * scale, top + (p.y - bounds.max.y) * scale, 0);
                     var nearest = Nearest(p);
                     // 頂点どうしの間で布に隠れないよう、わずかに浮かせる
-                    positions.Add(new Vector3(p.x, p.y, Outermost(p) - 0.007f));
+                    positions.Add(new Vector3(p.x, p.y, Outermost(p) - (Web.Phone ? 0.016f : 0.007f)));
                     skin.Add(weights[nearest]);
                     uvs.Add(Vector4.Lerp(Vector4.Lerp(uv[v], uv[v + 3], s), Vector4.Lerp(uv[v + 1], uv[v + 2], s), t));
                     uvs2.Add(Vector2.Lerp(Vector2.Lerp(uv2[v], uv2[v + 3], s), Vector2.Lerp(uv2[v + 1], uv2[v + 2], s), t));
@@ -155,6 +159,7 @@ public sealed class CharacterView : MonoBehaviour
         renderer.rootBone = rig.Bone(BoneId.Pelvis);
         renderer.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.8f);
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        middle.Add(renderer);
         label.gameObject.SetActive(false); // Destroy はフレームの終わりなので、先に隠す
         Discard(label.gameObject);
 
@@ -189,6 +194,14 @@ public sealed class CharacterView : MonoBehaviour
     {
         poser.Apply(pose, dt);
         Blink(Mathf.Clamp01(pose.Hurt * 1.4f), dt);
+    }
+
+    /// <param name="close">目や眉まで描く</param>
+    /// <param name="near">靴・眼鏡・背中の文字まで描く</param>
+    public void Detail(bool close, bool near)
+    {
+        foreach (var x in fine) x.enabled = close;
+        foreach (var x in middle) x.enabled = near;
     }
 
     /// <summary>数秒おきにまばたきする。痛いときは目をつぶる。</summary>

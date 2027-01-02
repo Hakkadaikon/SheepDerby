@@ -56,7 +56,7 @@ public static class SheepBuilder
         Materials(catalog);
         Debug.Log($"[SD] sheep 肌={catalog.body.vertexCount} 顔と脚={catalog.face.vertexCount} 毛={catalog.wool.vertexCount}");
         catalog = AssetUtil.Save(catalog, $"{Folder}/SheepCatalog.asset");
-        AssetDatabase.SaveAssets();
+        LightMeshes.Build();
         return catalog;
 
         static Mesh Save(string part, List<Vtx[]> triangles) => AssetUtil.Save(Surface.ToMesh(part, [triangles], Heads), $"{Folder}/{part}.asset");
