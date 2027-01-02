@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おっさん羊ダービー</title>
+<meta name="description" content="中年男性が羊にまたがり、牧場を爆走する3Dレーシングゲーム">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1419; color: #eaf6fb; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { display: block; outline: none; background: #0b1419; }
+  #cover { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: #0b1419; }
+  h1 { margin: 0; font-size: clamp(28px, 5vw, 52px); letter-spacing: .04em; }
+  #track { width: min(420px, 80vw); height: 8px; border: 1px solid #4fd8f0; border-radius: 6px; overflow: hidden; }
+  #bar { width: 0; height: 100%; background: #4fd8f0; }
+  p { margin: 0; line-height: 1.8; color: #b4cbd4; }
+  #turn { position: fixed; inset: 0; display: none; place-content: center; text-align: center; background: #0b1419; font-size: 20px; }
+  .phone, .phone * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  @media (orientation: portrait) { .phone #turn { display: grid; } }
+  #error { color: #ffb4a0; white-space: pre-wrap; }
+  button { font: inherit; color: #0b1419; background: #4fd8f0; border: 0; border-radius: 6px; padding: 12px 28px; cursor: pointer; }
+  dialog { width: min(560px, 92vw); max-height: 94dvh; box-sizing: border-box; overflow: auto; padding: 18px 22px; color: inherit; background: #0c2630; border: 1px solid #4fd8f0; border-radius: 8px; }
+  dialog::backdrop { background: #0008; }
+  dialog h2 { margin: 0 0 8px; font-size: 20px; }
+  dialog textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; font: inherit; font-size: 16px; color: inherit; background: #081a21; border: 1px solid #3a7c8c; border-radius: 6px; -webkit-user-select: text !important; user-select: text !important; touch-action: auto !important; }
+  dialog .status { color: #ffe0a0; } dialog ul { margin: 4px 0; padding-left: 20px; font-size: 13px; color: #b4cbd4; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .row button { padding: 10px 18px; }
+  button:disabled { opacity: .5; } button.sub { color: #eaf6fb; background: #24505e; } [hidden] { display: none !important; }
+  a { color: #4fd8f0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas></div>
+<div id="cover">
+  <h1>おっさん羊ダービー</h1>
+  <div id="track"><div id="bar"></div></div>
+  <p id="status">読み込んでいます… 0%</p>
+  <p id="about">PC はキーボードかゲームパッド、スマホは横向きにして画面のボタンで遊べます。音が出ます。<br>
+  軽く動かしたいときは <a href="https://github.com/Hakkadaikon/SheepDerby/releases">Windows 版</a>をどうぞ。</p>
+  <button id="start" hidden>はじめる</button>
+  <p id="error"></p>
+</div>
+<div id="turn"><p>画面を横向きにしてください</p></div>
+<script src="nostr.js"></script>
+<script>
+  const $ = id => document.getElementById(id), canvas = $("unity-canvas");
+  // iPad は PC と同じ名乗り方をするので、触れる画面かどうかも見る
+  const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  document.body.classList.toggle("phone", phone);
+  // 窓に収まる 16:9 にする。スマホは、親指が画面の端まで使えるよう横に広げる
+  function fit() {
+    const width = Math.min(innerWidth, innerHeight * (phone ? 21 / 9 : 16 / 9));
+    canvas.style.width = width + "px";
+    canvas.style.height = Math.min(innerHeight, width * 9 / 16) + "px";
+  }
+  addEventListener("resize", fit);
+  addEventListener("pointerdown", () => { if (!document.querySelector("dialog")) setTimeout(() => canvas.focus()); }); // 余白を押してもキーが効くようにする
+  fit();
+
+  const config = {
+    dataUrl: phone ? "Build/SheepDerby-Phone.data.unityweb" : "Build/SheepDerby-Web.data.unityweb",
+    frameworkUrl: "Build/SheepDerby-Web.framework.js.unityweb",
+    codeUrl: "Build/SheepDerby-Web.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "おっさん羊ダービー",
+    productName: "おっさん羊ダービー",
+    productVersion: "1.0.0",
+    devicePixelRatio: Math.min(devicePixelRatio, 1.5),
+    showBanner: (message, type) => { if (type === "error") $("error").textContent = message; else console.warn(message); },
+  };
+
+  // Unity 6000.7 は、JSPI のあるブラウザでは画面に触れた瞬間に落ちる（SuspendError）。無いブラウザと同じ動き方にする
+  delete WebAssembly.promising;
+  delete WebAssembly.Suspending;
+
+  function load() {
+    const script = document.createElement("script");
+    script.src = "Build/SheepDerby-Web.loader.js";
+    script.onload = () => createUnityInstance(canvas, config, rate => {
+      $("bar").style.width = rate * 100 + "%";
+      $("status").textContent = `読み込んでいます… ${Math.round(rate * 100)}%`;
+    }).then(game => {
+      window.game = game;
+      $("cover").remove();
+      canvas.focus();
+    }).catch(e => { $("status").textContent = "始められませんでした"; $("error").textContent = String(e); });
+    script.onerror = () => { $("status").textContent = "読み込めませんでした。時間をおいて開き直してください"; };
+    document.body.append(script);
+  }
+
+  // スマホでは大きなデータを勝手に読み込まず、押してから始める。全画面と横向きの固定は、できる機種だけ
+  if (phone) {
+    $("status").textContent = "約40MBを読み込みます。Wi-Fi をおすすめします";
+    $("start").hidden = false;
+    $("start").onclick = async () => {
+      $("start").remove();
+      load();
+      try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch { }
+    };
+    addEventListener("contextmenu", e => { if (!e.target.closest?.("dialog")) e.preventDefault(); });
+  } else load();
+</script>
+</body>
+</html>

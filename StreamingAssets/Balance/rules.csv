@@ -1,0 +1,70 @@
+﻿Name,Value,Help
+名前,値,説明
+TopSpeed,52,最高速 (m/s)
+PlayerRate,1.08,手元の人だけに付ける最高速のおまけ（倍）
+Acceleration,0.95,加速の強さ
+Coast,0.55,踏まないときの減速
+Brake,45,ブレーキの減速 (m/s2)
+ReverseSpeed,7,後ずさりの速さ
+TurnRate,1.9,曲がる速さ (rad/s)
+SteerSpeed,8,ハンドルが切れる速さ
+DriftBase,1.55,ドリフト中に必ず曲がる速さ (rad/s)
+DriftRange,1.05,ドリフト中にハンドルで変えられる幅
+DriftMinSpeed,20,ドリフトに入れる速さ
+DriftSpeedRate,0.97,ドリフト中の最高速の割合
+DriftLevel1,42,溜め1段目 (フレーム)
+DriftLevel2,88,溜め2段目
+DriftLevel3,140,溜め3段目
+DriftBoost1,34,溜め1段目の加速時間
+DriftBoost2,62,溜め2段目の加速時間
+DriftBoost3,104,溜め3段目の加速時間
+HopSpeed,4.4,跳ねる強さ (m/s)
+Gravity,34,重力 (m/s2)
+JumpGap,8,地面から離れる勢いの差 (m/s)
+BoostRate,1.34,加速中の最高速の割合
+BoostPush,70,加速中の追い足し (m/s2)
+GrassRate,0.58,草地での最高速の割合
+MudRate,0.52,ぬかるみでの最高速の割合
+ShornRate,0.86,毛を刈られた間の最高速の割合
+StartleRate,0.55,驚いている間の最高速の割合
+Shoulder,3,道の外から柵までの幅 (m)
+WallKeep,0.74,柵に強く当たったときに残る速さ
+Radius,0.95,羊の当たりの半径 (m)
+BumpPush,5.5,体当たりで押し出す強さ
+PushDrag,4.2,押し出しの収まり方
+StaminaMax,100,元気の最大
+StaminaRegen,11,元気の回復 (毎秒)
+RamCost,40,頭突きで使う元気
+RamFrames,24,頭突きの時間
+RamCooldown,26,頭突きの後のすき
+RamRate,1.24,頭突き中の最高速の割合
+RamReach,3.2,頭突きの届く距離 (m)
+RamPush,11,頭突きで押し出す強さ
+SpinFrames,62,転んでいる時間
+SpinKeep,0.3,転んだときに残る速さ
+ShornFrames,360,毛が生えるまでの時間
+StumbleFrames,24,よろけている時間
+StartleFrames,96,驚いている時間
+InvulnFrames,100,やられた後の無敵時間
+HayFrames,84,干し草の加速時間
+GoldenFrames,420,黄金の毛の時間
+GoldenRate,1.16,黄金の毛の最高速の割合
+CloverFrames,38,クローバーの加速時間
+ClipperSpeed,88,バリカンの速さ
+ClipperLife,230,バリカンが飛ぶ時間
+ClipperTurn,6,バリカンが追う曲がり (rad/s)
+RollSpeed,12,干し草ロールが転がる速さ
+RollLife,900,干し草ロールが残る時間
+DogSpeed,98,牧羊犬の速さ
+DogLife,1500,牧羊犬が走る時間
+BellRange,110,カウベルの届く距離 (m)
+BoxRespawn,260,アイテム箱が戻る時間
+BaleRespawn,700,壊れた干し草が戻る時間
+RouletteFrames,66,アイテムが決まるまでの時間
+SlipDistance,18,後ろに付いて引っ張られる距離 (m)
+SlipFrames,66,引っ張られて加速するまでの時間
+SlipBoost,46,引っ張られた後の加速時間
+CountdownFrames,240,合図までの時間
+StartDashEarly,64,これより早く踏むと出遅れ
+StartDashLate,14,これより遅いと普通の出足
+FinishWait,1500,1着のあと打ち切るまでの時間
